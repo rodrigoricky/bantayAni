@@ -140,12 +140,12 @@ function SidebarContent({
       }`}>
         <div className="flex flex-col items-center justify-center w-full">
           <Image
-            src="/logo.png"
+            src="/blue.png"
             alt="Bantay Ani"
-            width={140}
-            height={48}
+            width={280}
+            height={152}
             style={{ objectFit: 'contain' }}
-            className={collapsed ? 'h-10 w-10' : 'h-auto w-[140px]'}
+            className={collapsed ? 'h-10 w-10 object-contain' : 'h-auto w-[160px] max-h-14 object-contain'}
             priority
           />
           {!collapsed && (

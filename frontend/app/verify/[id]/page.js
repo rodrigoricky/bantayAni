@@ -61,7 +61,7 @@ export default function VerifyPage({ params }) {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
           <div className="flex justify-center mb-6">
-            <Image src="/logo.png" alt="Bantay Ani" width={180} height={44} className="h-11 w-auto object-contain" priority />
+            <Image src="/blue.png" alt="Bantay Ani" width={280} height={152} className="h-12 w-auto object-contain" priority />
           </div>
           <div className="mx-auto w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-4">
             <ShieldX className="w-8 h-8 text-red-600" />
@@ -82,7 +82,7 @@ export default function VerifyPage({ params }) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         <div className="flex justify-center mb-6">
-          <Image src="/logo.png" alt="Bantay Ani" width={200} height={48} className="h-12 w-auto object-contain" priority />
+          <Image src="/blue.png" alt="Bantay Ani" width={280} height={152} className="h-14 w-auto object-contain" priority />
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">

@@ -4,7 +4,7 @@ import RoleBasedLayout from '@/components/layout/RoleBasedLayout';
 export const metadata = {
   title: 'Bantay Ani',
   description: 'Satellite Crop Intelligence for Municipal Agricultural Officers',
-  icons: { icon: '/logo.png' },
+  icons: { icon: '/blue.png', apple: '/blue.png' },
 };
 
 export default function RootLayout({ children }) {

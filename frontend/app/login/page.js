@@ -71,11 +71,11 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-md border border-gray-100 p-8">
         <Image
-          src="/logo.png"
+          src="/blue.png"
           alt="Bantay Ani"
-          width={140}
-          height={48}
-          className="mx-auto object-contain"
+          width={280}
+          height={152}
+          className="mx-auto h-16 w-auto object-contain"
           priority
         />
         <p className="text-sm text-gray-400 text-center mt-1">Municipal Agricultural Portal</p>
