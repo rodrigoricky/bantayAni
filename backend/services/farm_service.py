@@ -93,7 +93,7 @@ def _ndvi_for_date(parcel_id: str, satellite_date: str | None, polygon=None, lat
 
     record = execute_query(
         """
-        SELECT ndvi_value, capture_date, health_status FROM satellite_imagery
+        SELECT ndvi_value, capture_date FROM satellite_imagery
         WHERE parcel_id = %s AND capture_date = %s
         """,
         (parcel_id, satellite_date),
@@ -103,8 +103,9 @@ def _ndvi_for_date(parcel_id: str, satellite_date: str | None, polygon=None, lat
         capture = record["capture_date"]
         if hasattr(capture, "isoformat"):
             capture = capture.isoformat()
-        health = record.get("health_status")
-        return float(record["ndvi_value"]), str(capture)[:10], health
+        ndvi = float(record["ndvi_value"])
+        health, _ = classify_health_status(ndvi)
+        return ndvi, str(capture)[:10], health.lower()
 
     return None, None, None
 

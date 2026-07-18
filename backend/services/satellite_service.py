@@ -810,7 +810,8 @@ def _run_scan_job_demo(job_id: str, municipality_id: str, satellite_date: str, f
     try:
         _update_job(status="running", progress=10, message="Starting scan")
 
-        data_path = Path(__file__).resolve().parent.parent.parent / "data" / "farms.json"
+        from utils.database import _DEMO_DATA_PATH
+        data_path = _DEMO_DATA_PATH
         with open(data_path, encoding="utf-8") as f:
             data = json.load(f)
 

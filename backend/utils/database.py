@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "demo")
+# Mutable so production can fall back to demo JSON when Postgres is unreachable.
 DEMO_MODE = DATABASE_URL in ("", "demo", "none")
 
 # Legacy municipality ID from pre-Sprint-7 Kibawe demo data
@@ -30,12 +31,35 @@ def resolve_municipality_id(municipality_id: str | None) -> str | None:
         return municipality_id
     return MUNICIPALITY_ALIASES.get(municipality_id, municipality_id)
 
+
+def _resolve_data_dir() -> Path:
+    """Locate demo JSON data in monorepo (../data) or Docker image (./data)."""
+    env_dir = os.getenv("DEMO_DATA_DIR", "").strip()
+    candidates = []
+    if env_dir:
+        candidates.append(Path(env_dir))
+    here = Path(__file__).resolve().parent  # backend/utils
+    candidates.extend(
+        [
+            here.parent / "data",  # backend/data (EB/Docker deploy zip)
+            here.parent.parent / "data",  # monorepo root data/
+            Path("/app/data"),
+        ]
+    )
+    for candidate in candidates:
+        if candidate and (candidate / "farms.json").exists():
+            return candidate
+    # Prefer monorepo layout when nothing is present yet (local first-run).
+    return here.parent.parent / "data"
+
+
+_DATA_DIR = _resolve_data_dir()
 _demo_data = None
 _demo_claims = None
 _demo_notifications = None
 _demo_write_lock = threading.RLock()
-_DEMO_CLAIMS_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "demo_claims.json"
-_DEMO_NOTIFICATIONS_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "notifications.json"
+_DEMO_CLAIMS_PATH = _DATA_DIR / "demo_claims.json"
+_DEMO_NOTIFICATIONS_PATH = _DATA_DIR / "notifications.json"
 
 
 def _load_demo_claims_from_disk():
@@ -65,7 +89,7 @@ def _save_demo_claims_to_disk():
             tmp_path.unlink(missing_ok=True)
 
 
-_DEMO_DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "farms.json"
+_DEMO_DATA_PATH = _DATA_DIR / "farms.json"
 _DEMO_DATA_BACKUP_PATH = _DEMO_DATA_PATH.with_name("farms.json.bak")
 
 
@@ -162,6 +186,30 @@ def ensure_farms_data_integrity() -> bool:
 
 def is_demo_mode():
     return DEMO_MODE
+
+
+def enable_demo_mode(reason: str = "") -> None:
+    """Force demo JSON mode (used when production Postgres is unavailable)."""
+    global DEMO_MODE
+    if DEMO_MODE:
+        return
+    DEMO_MODE = True
+    logger.warning("Falling back to demo mode%s", f": {reason}" if reason else "")
+
+
+def check_database_connectivity() -> bool:
+    """Return True if Postgres is reachable (or already in demo mode)."""
+    if DEMO_MODE:
+        return True
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+        return True
+    except Exception as exc:
+        logger.error("Database connectivity check failed: %s", exc)
+        return False
 
 
 def get_demo_claims():
@@ -306,13 +354,22 @@ def update_demo_farm(parcel_id: str, updates: dict):
     return None
 
 
+def _production_database_url() -> str:
+    """Ensure Supabase and other managed Postgres hosts use SSL."""
+    url = DATABASE_URL
+    if "supabase.co" in url and "sslmode=" not in url:
+        sep = "&" if "?" in url else "?"
+        url = f"{url}{sep}sslmode=require"
+    return url
+
+
 @contextmanager
 def get_db_connection():
     if DEMO_MODE:
         yield None
         return
 
-    conn = psycopg2.connect(DATABASE_URL)
+    conn = psycopg2.connect(_production_database_url())
     try:
         yield conn
         conn.commit()
@@ -327,15 +384,22 @@ def execute_query(query, params=None, fetch_one=False, fetch_all=False):
     if DEMO_MODE:
         return _execute_demo_query(query, params, fetch_one, fetch_all)
 
-    with get_db_connection() as conn:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute(query, params or ())
-            if fetch_one:
-                row = cur.fetchone()
-                return dict(row) if row else None
-            if fetch_all:
-                return [dict(row) for row in cur.fetchall()]
-            return None
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(query, params or ())
+                if fetch_one:
+                    row = cur.fetchone()
+                    return dict(row) if row else None
+                if fetch_all:
+                    return [dict(row) for row in cur.fetchall()]
+                return None
+    except psycopg2.Error as exc:
+        # Production Postgres can go away (paused/deleted Supabase). Prefer demo
+        # data over hard 500s for login and core demo flows.
+        logger.error("Postgres query failed (%s); falling back to demo data", exc)
+        enable_demo_mode(str(exc))
+        return _execute_demo_query(query, params, fetch_one, fetch_all)
 
 
 def _execute_demo_query(query, params, fetch_one, fetch_all):

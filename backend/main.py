@@ -27,7 +27,19 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 async def lifespan(app: FastAPI):
     app.state.earth_engine_enabled = False
 
-    from utils.database import is_demo_mode, ensure_farms_data_integrity
+    from utils.database import (
+        is_demo_mode,
+        ensure_farms_data_integrity,
+        check_database_connectivity,
+        enable_demo_mode,
+    )
+
+    # If DATABASE_URL points at a dead/unreachable Postgres (common when a
+    # Supabase project is paused or deleted), fall back to bundled demo JSON
+    # so login and core demo flows keep working in production.
+    if not is_demo_mode() and not check_database_connectivity():
+        enable_demo_mode("production database unreachable at startup")
+
     if is_demo_mode():
         if not ensure_farms_data_integrity():
             logger.critical("Demo farm data is corrupted and could not be restored from backup")
@@ -108,8 +120,7 @@ app.include_router(notifications.router, prefix="/api/notifications", tags=["Not
 app.include_router(verify.router, prefix="/api/verify", tags=["Verification"])
 
 
-@app.get("/api/health")
-def health_check():
+def _health_payload():
     from utils.database import is_demo_mode
     return {
         "success": True,
@@ -119,3 +130,14 @@ def health_check():
         },
         "error": None,
     }
+
+
+@app.get("/")
+def root_health():
+    """Load balancer health checks often hit `/` — keep this 200 OK."""
+    return _health_payload()
+
+
+@app.get("/api/health")
+def health_check():
+    return _health_payload()
