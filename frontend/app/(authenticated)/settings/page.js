@@ -161,12 +161,12 @@ export default function SettingsPage() {
                         disabled={!isAvailable}
                         onClick={() => isAvailable && setLocalDate(cell.dateKey)}
                         className={`relative h-10 rounded-lg text-sm font-medium transition-colors ${
-                          isAvailable ? 'text-gray-900 hover:bg-green-50 cursor-pointer' : 'text-gray-300 cursor-not-allowed bg-gray-50'
+                          isAvailable ? 'text-gray-900 hover:bg-blue-50 cursor-pointer' : 'text-gray-300 cursor-not-allowed bg-gray-50'
                         } ${isSelected ? 'bg-indigo-100 text-indigo-900 ring-2 ring-indigo-500' : ''}`}
                       >
                         {cell.day}
                         {isAvailable && (
-                          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-green-500" />
+                          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
                         )}
                       </button>
                     );

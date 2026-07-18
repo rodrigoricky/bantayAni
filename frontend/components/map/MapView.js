@@ -124,13 +124,13 @@ export default function MapView({
         {drawingVertices.length >= 2 && (
           <Polygon
             positions={drawingVertices.map((v) => [v.lat, v.lng])}
-            pathOptions={{ color: '#16a34a', fillColor: '#16a34a', fillOpacity: 0.25, weight: 2, dashArray: '4 4' }}
+            pathOptions={{ color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.25, weight: 2, dashArray: '4 4' }}
           />
         )}
         {finishedPolygon?.length >= 3 && (
           <Polygon
             positions={finishedPolygon.map((v) => [v.lat, v.lng])}
-            pathOptions={{ color: '#15803d', fillColor: '#16a34a', fillOpacity: 0.4, weight: 2 }}
+            pathOptions={{ color: '#1d4ed8', fillColor: '#2563eb', fillOpacity: 0.4, weight: 2 }}
           />
         )}
         {editableVertices?.map((v, idx) => (
@@ -142,7 +142,7 @@ export default function MapView({
               className: 'vertex-handle',
               iconSize: [14, 14],
               iconAnchor: [7, 7],
-              html: '<div style="width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #15803d;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>',
+              html: '<div style="width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></div>',
             })}
             eventHandlers={{
               dragend: (e) => {

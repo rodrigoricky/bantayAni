@@ -45,7 +45,7 @@ function FarmAnimator({ farm }) {
 
   const positions = coords.map(([lng, lat]) => [lat, lng]);
   const ndvi = farm.latest_ndvi ?? 0;
-  const statusColor = ndvi >= 0.6 ? '#16a34a' : ndvi >= 0.4 ? '#f59e0b' : '#dc2626';
+  const statusColor = ndvi >= 0.6 ? '#2563eb' : ndvi >= 0.4 ? '#f59e0b' : '#dc2626';
 
   return (
     <Polygon

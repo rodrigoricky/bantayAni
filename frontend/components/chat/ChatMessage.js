@@ -5,7 +5,7 @@ import { Bot, User } from 'lucide-react';
 import ChatMarkdown from './ChatMarkdown';
 
 const STATUS_COLORS = {
-  APPROVED: 'bg-green-100 text-green-800',
+  APPROVED: 'bg-blue-100 text-blue-800',
   REJECTED: 'bg-red-100 text-red-800',
   FLAGGED: 'bg-amber-100 text-amber-800',
   PENDING: 'bg-gray-100 text-gray-800',
@@ -23,7 +23,7 @@ function ClaimConfirmationCard({ data, onConfirm, onCancel }) {
         <button
           type="button"
           onClick={onConfirm}
-          className="flex-1 px-3 py-2 text-xs font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg"
+          className="flex-1 px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
         >
           Confirm
         </button>
@@ -46,7 +46,7 @@ function ClaimProgressCard({ data }) {
     <div className="mt-3 space-y-2">
       <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
         <div
-          className="h-full bg-green-600 rounded-full transition-all duration-500"
+          className="h-full bg-blue-600 rounded-full transition-all duration-500"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -75,7 +75,7 @@ function ClaimCompleteCard({ data }) {
       {data.case_url && (
         <Link
           href={data.case_url}
-          className="inline-block mt-1 px-3 py-2 text-xs font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg"
+          className="inline-block mt-1 px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
         >
           View full analysis
         </Link>

@@ -135,7 +135,7 @@ export default function RegionalOverview() {
                       </p>
                     </div>
                     <div className="hidden sm:flex items-center gap-4 text-xs">
-                      <span className="text-green-600">{mun.stats?.healthy_count || 0} healthy</span>
+                      <span className="text-blue-600">{mun.stats?.healthy_count || 0} healthy</span>
                       <span className="text-amber-600">{mun.stats?.watch_count || 0} watch</span>
                       <span className="text-red-600">{mun.stats?.critical_count || 0} critical</span>
                     </div>

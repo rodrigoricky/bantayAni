@@ -86,12 +86,12 @@ export default function VerifyPage({ params }) {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="bg-green-50 border-b border-green-100 px-6 py-5 text-center">
-            <div className="mx-auto w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mb-3">
-              <ShieldCheck className="w-7 h-7 text-green-600" />
+          <div className="bg-blue-50 border-b border-blue-100 px-6 py-5 text-center">
+            <div className="mx-auto w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+              <ShieldCheck className="w-7 h-7 text-blue-600" />
             </div>
-            <h1 className="text-lg font-semibold text-green-900">Report Verified</h1>
-            <p className="text-sm text-green-700 mt-1">
+            <h1 className="text-lg font-semibold text-blue-900">Report Verified</h1>
+            <p className="text-sm text-blue-700 mt-1">
               This satellite damage verification report is authentic and registered with BantayANI.
             </p>
           </div>

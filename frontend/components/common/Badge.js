@@ -9,7 +9,7 @@ const HEALTH_VARIANTS = {
 };
 
 const CLAIM_VARIANTS = {
-  approved: { label: 'Approved', text: 'text-green-600' },
+  approved: { label: 'Approved', text: 'text-blue-600' },
   flagged: { label: 'Flagged', text: 'text-amber-600' },
   rejected: { label: 'Rejected', text: 'text-red-600' },
   pending: { label: 'Pending', text: 'text-amber-600' },

@@ -219,7 +219,7 @@ export default function FarmsPage() {
                         </span>
                         {farm.ndvi_trend != null && (
                           farm.ndvi_trend > 0
-                            ? <TrendingUp className="w-3.5 h-3.5 text-green-600" />
+                            ? <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
                             : <TrendingDown className="w-3.5 h-3.5 text-red-600" />
                         )}
                       </div>

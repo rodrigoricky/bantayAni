@@ -206,7 +206,7 @@ export default function ClaimForm({ onResult, onLoading, onError }) {
 
           {selectedFarm && (
             <div className="mt-3 p-4 bg-white border border-gray-200 rounded-lg">
-              <div className="flex items-center gap-2 text-green-600 text-sm font-medium mb-2">
+              <div className="flex items-center gap-2 text-blue-600 text-sm font-medium mb-2">
                 <CheckCircle className="w-4 h-4" />
                 Farmer Selected
               </div>

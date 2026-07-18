@@ -280,7 +280,7 @@ export default function DashboardPage() {
 
       {ndviRefreshing && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-xs text-gray-600 shadow-sm pointer-events-none">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-green-600" />
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
           Updating live satellite NDVI...
         </div>
       )}

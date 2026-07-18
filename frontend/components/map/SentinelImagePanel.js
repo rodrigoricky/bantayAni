@@ -222,7 +222,7 @@ export default function SentinelImagePanel({
           <Satellite className="w-4 h-4 text-gray-500" />
           <span className="text-xs font-semibold text-gray-900">Sentinel-2</span>
           <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium border border-gray-300 ${
-            isDemoData ? 'text-gray-600' : 'text-green-600'
+            isDemoData ? 'text-gray-600' : 'text-blue-600'
           }`}>
             {isDemoData ? 'Demo Data' : 'Live Data'}
           </span>
@@ -281,7 +281,7 @@ export default function SentinelImagePanel({
             <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  scanProgress.phase === 'failed' ? 'bg-red-500' : 'bg-green-600'
+                  scanProgress.phase === 'failed' ? 'bg-red-500' : 'bg-blue-600'
                 }`}
                 style={{ width: `${scanProgress.percent}%` }}
               />

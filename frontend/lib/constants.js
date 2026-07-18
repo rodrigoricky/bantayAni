@@ -9,7 +9,7 @@ import {
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
 export const COLORS = {
-  healthy: { base: '#22c55e', dark: '#16a34a', bg: '#dcfce7' },
+  healthy: { base: '#3b82f6', dark: '#2563eb', bg: '#dbeafe' },
   fair: { base: '#eab308', dark: '#ca8a04', bg: '#fef9c3' },
   watch: { base: '#f97316', dark: '#ea580c', bg: '#ffedd5' },
   critical: { base: '#ef4444', dark: '#dc2626', bg: '#fee2e2' },
@@ -56,9 +56,9 @@ export const CLAIM_STATUS = {
   APPROVED: {
     label: 'Approved',
     icon: 'CheckCircle2',
-    gradient: 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-400',
-    text: 'text-green-900',
-    iconColor: 'text-[#15803d]',
+    gradient: 'bg-gradient-to-br from-blue-50 to-blue-50 border-blue-400',
+    text: 'text-blue-900',
+    iconColor: 'text-[#1d4ed8]',
   },
   FLAGGED: {
     label: 'Flagged for Review',

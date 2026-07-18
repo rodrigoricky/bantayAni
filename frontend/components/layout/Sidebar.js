@@ -75,7 +75,7 @@ function NavButton({ item, isActive, onClick, collapsed }) {
   }`;
   const activeClass = collapsed
     ? 'bg-gray-100 text-gray-900'
-    : 'bg-gray-100 text-gray-900 border-l-2 border-indigo-600 pl-[10px]';
+    : 'bg-gray-100 text-gray-900 border-l-2 border-blue-600 pl-[10px]';
   const inactiveClass = 'text-gray-600 hover:bg-gray-100';
 
   const content = (

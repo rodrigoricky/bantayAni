@@ -6,7 +6,7 @@
     "region": "Region V (Bicol)",
     "latitude": 13.6192,
     "longitude": 123.1814,
-    "total_farms": 4,
+    "total_farms": 5,
     "total_area_hectares": 6.5
   },
   "municipalities": [
@@ -17,7 +17,7 @@
       "region": "Region V (Bicol)",
       "latitude": 13.6192,
       "longitude": 123.1814,
-      "total_farms": 4,
+      "total_farms": 5,
       "total_area_hectares": 6.5
     },
     {
@@ -181,6 +181,40 @@
       "planting_date": "2024-07-01",
       "expected_harvest_date": "2024-12-15",
       "is_insured": true
+    },
+    {
+      "id": "NAGA-005",
+      "rsbsa_number": "RSBSA-NAG-2024-01000",
+      "farmer_name": "Ricky Rodrigo",
+      "municipality_id": "camarines-naga",
+      "crop_type": "Rice",
+      "area_hectares": 2.62,
+      "latitude": 13.620931849417328,
+      "longitude": 123.1919294378348,
+      "polygon": [
+        [
+          123.19268019865603,
+          13.621693027204627
+        ],
+        [
+          123.1924227949459,
+          13.620024692628691
+        ],
+        [
+          123.19126447825029,
+          13.62010810963704
+        ],
+        [
+          123.191350279487,
+          13.621901568198947
+        ],
+        [
+          123.19268019865603,
+          13.621693027204627
+        ]
+      ],
+      "insured": false,
+      "is_insured": false
     }
   ],
   "satellite_imagery": [
@@ -823,12 +857,18 @@
       "health_status": "critical",
       "cloud_cover_percentage": 2.1,
       "data_source": "Sentinel-2"
+    },
+    {
+      "parcel_id": "NAGA-005",
+      "capture_date": "2024-10-25",
+      "ndvi_value": 0.69,
+      "data_source": "Sentinel-2"
     }
   ],
   "users": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440000",
-      "email": "mao.naga@da.gov.ph",
+      "email": "mao@bantayani.com",
       "password_hash": "$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC",
       "role": "MAO",
       "municipality_id": "camarines-naga",
@@ -837,7 +877,7 @@
     },
     {
       "id": "550e8400-e29b-41d4-a716-446655440001",
-      "email": "regional.x@da.gov.ph",
+      "email": "regional@bantayani.com",
       "password_hash": "$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC",
       "role": "DA_REGIONAL",
       "municipality_id": "camarines-naga",
@@ -846,7 +886,7 @@
     },
     {
       "id": "550e8400-e29b-41d4-a716-446655440002",
-      "email": "pcic.x@pcic.gov.ph",
+      "email": "pcic@bantayani.com",
       "password_hash": "$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC",
       "role": "PCIC",
       "municipality_id": "camarines-naga",

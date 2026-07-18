@@ -1,5 +1,145 @@
 [
   {
+    "id": "45c6c232-877e-48f1-891e-37563efa403f",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:29:21.181934Z"
+  },
+  {
+    "id": "52cd27b6-7a17-4406-83a9-1c66eddf6585",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:27:52.869705Z"
+  },
+  {
+    "id": "15045449-811e-497e-8cf0-88748c2b38c3",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:27:28.267944Z"
+  },
+  {
+    "id": "58c67d9d-b50a-4b5a-8bcd-f81afdaac7e8",
+    "user_id": "550e8400-e29b-41d4-a716-446655440000",
+    "type": "CLAIM_REJECTED",
+    "title": "Claim rejected: 2026-NAG-7E37C16E",
+    "message": "PCIC rejected the claim for Juan Dela Cruz (2026-NAG-7E37C16E). Reason: gbgbgbnuhhbyhyhuyhuyh",
+    "claim_id": "202fb0b7-fa43-4c7a-b185-6d81bcbd4f43",
+    "is_read": false,
+    "created_at": "2026-07-18T03:26:47.536821Z"
+  },
+  {
+    "id": "8ae2704b-3a3a-4b14-b81c-abfc9eb76935",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:25:35.615764Z"
+  },
+  {
+    "id": "d8deba04-1fdb-4daf-9d50-2cdddecad238",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:23:33.799392Z"
+  },
+  {
+    "id": "c23315b5-3ffc-43eb-81b1-49314e4a60d2",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:19:41.988266Z"
+  },
+  {
+    "id": "0077506c-1341-498d-a9ba-dc4272b5c019",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Juan Dela Cruz (BUK-001) entered CRITICAL status with NDVI 0.367. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-07-18T03:17:54.223013Z"
+  },
+  {
+    "id": "b4f522e1-cbca-46af-bd76-c2e0510f35a8",
+    "user_id": "550e8400-e29b-41d4-a716-446655440002",
+    "type": "CLAIM_SUBMITTED",
+    "title": "New claim submitted: 2026-NAG-7E37C16E",
+    "message": "Juan Dela Cruz (Naga City) \u2014 claim 2026-NAG-7E37C16E is awaiting PCIC review.",
+    "claim_id": "202fb0b7-fa43-4c7a-b185-6d81bcbd4f43",
+    "is_read": false,
+    "created_at": "2026-06-27T02:18:14.702303Z"
+  },
+  {
+    "id": "d122585b-8a0b-4d60-9a4b-36be6aa876f1",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Maria Santos (BUK-002) entered CRITICAL status with NDVI 0.320. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-06-27T01:49:55.800480Z"
+  },
+  {
+    "id": "a71f2517-722c-441f-9f94-a3e0dc482e23",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Maria Santos (BUK-002) entered CRITICAL status with NDVI 0.320. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-06-27T01:48:20.643922Z"
+  },
+  {
+    "id": "66cb25da-b6d5-4f52-a474-f88cded10ec9",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Maria Santos (BUK-002) entered CRITICAL status with NDVI 0.320. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-06-26T09:49:33.581959Z"
+  },
+  {
+    "id": "184d9f38-c2b6-4f71-9669-793f30985710",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Maria Santos (BUK-002) entered CRITICAL status with NDVI 0.320. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-06-26T09:49:33.562859Z"
+  },
+  {
+    "id": "6014d1f2-5cf9-43ef-a8ee-dcb1b78e4d12",
+    "user_id": "550e8400-e29b-41d4-a716-446655440001",
+    "type": "CRITICAL_FARM_ALERT",
+    "title": "Critical farm alert: Camarines Naga",
+    "message": "Maria Santos (BUK-002) entered CRITICAL status with NDVI 0.320. Immediate review recommended.",
+    "claim_id": null,
+    "is_read": false,
+    "created_at": "2026-06-26T09:37:59.468542Z"
+  },
+  {
     "id": "577fda77-f79f-403b-a0ef-479f9ff3e24a",
     "user_id": "550e8400-e29b-41d4-a716-446655440001",
     "type": "CRITICAL_FARM_ALERT",

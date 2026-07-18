@@ -30,7 +30,7 @@ export default function Toast({
     : 'bottom-24 right-8';
 
   const bgClass = type === 'success'
-    ? 'bg-green-600 text-white'
+    ? 'bg-blue-600 text-white'
     : 'bg-red-600 text-white';
 
   const Icon = type === 'success' ? CheckCircle : AlertCircle;

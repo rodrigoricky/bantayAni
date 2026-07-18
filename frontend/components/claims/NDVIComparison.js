@@ -48,7 +48,7 @@ export default function NDVIComparison({ satelliteAnalysis }) {
           {change < 0 ? (
             <TrendingDown className="w-3.5 h-3.5 text-red-600" />
           ) : (
-            <TrendingUp className="w-3.5 h-3.5 text-green-600" />
+            <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
           )}
           <span>
             Change {change >= 0 ? '+' : ''}{change.toFixed(3)} | {afterCtx.damageEquivalent}

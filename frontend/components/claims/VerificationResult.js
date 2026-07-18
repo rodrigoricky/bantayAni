@@ -188,7 +188,7 @@ export default function VerificationResult({ result, onDownloadError, onStatusCh
       </div>
 
       {submitSuccess && (
-        <div className="card-base p-6 text-green-600 text-sm">
+        <div className="card-base p-6 text-blue-600 text-sm">
           Claim {submitSuccess} submitted to PCIC successfully.
         </div>
       )}
@@ -287,14 +287,14 @@ export default function VerificationResult({ result, onDownloadError, onStatusCh
             <p className="text-sm text-gray-500">
               Claimed {result.claimed_area_hectares} ha vs registered {farm?.area_hectares ?? 'N/A'} ha
             </p>
-            <p className={`text-sm font-medium mt-3 ${areaMatch ? 'text-green-600' : 'text-red-600'}`}>
+            <p className={`text-sm font-medium mt-3 ${areaMatch ? 'text-blue-600' : 'text-red-600'}`}>
               {areaMatch ? 'Area within registered parcel' : 'Area exceeds registered parcel'}
             </p>
           </PremiumCard>
 
           <PremiumCard title="Fraud Risk" icon={ShieldAlert}>
             <p className={`text-base font-semibold ${
-              fraudRisk === 'LOW' ? 'text-green-600' : fraudRisk === 'CRITICAL' ? 'text-red-600' : 'text-amber-600'
+              fraudRisk === 'LOW' ? 'text-blue-600' : fraudRisk === 'CRITICAL' ? 'text-red-600' : 'text-amber-600'
             }`}>
               {fraudRisk} risk
             </p>

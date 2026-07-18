@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/common/Badge';
 function getBarColor(ndvi, status) {
   if (status === 'CRITICAL') return 'from-red-600 to-red-400';
   if (status === 'WATCH') return 'from-amber-500 to-amber-300';
-  return 'from-green-600 to-green-400';
+  return 'from-blue-600 to-blue-400';
 }
 
 export default function FarmDetailCard({ farm, ndviHistory, onClose }) {

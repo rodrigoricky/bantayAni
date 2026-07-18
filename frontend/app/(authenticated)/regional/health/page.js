@@ -49,7 +49,7 @@ export default function MunicipalityHealthPage() {
       label: 'Healthy',
       sortValue: (row) => row.stats?.healthy_count ?? 0,
       render: (row) => (
-        <span className="text-green-600 font-medium">{row.stats?.healthy_count ?? 0}</span>
+        <span className="text-blue-600 font-medium">{row.stats?.healthy_count ?? 0}</span>
       ),
     },
     {

@@ -218,7 +218,7 @@ export default function PCICClaimsQueue() {
                   type="button"
                   disabled={processing === row.id}
                   onClick={() => openModal('approve', row)}
-                  className="h-8 px-2 text-xs font-medium text-green-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50"
+                  className="h-8 px-2 text-xs font-medium text-blue-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50"
                 >
                   Approve
                 </button>
@@ -336,7 +336,7 @@ export default function PCICClaimsQueue() {
                     type="button"
                     onClick={handleApprove}
                     disabled={actionLoading}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50"
                   >
                     {actionLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     Confirm Approval

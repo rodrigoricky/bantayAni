@@ -55,7 +55,7 @@ export default function VerificationProgressBar({ active, complete }) {
       <p className="text-sm font-medium text-gray-700">{message}</p>
       <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
         <div
-          className="h-full bg-green-500 rounded-full"
+          className="h-full bg-blue-500 rounded-full"
           style={{
             width: `${progress}%`,
             transition: fastFinish

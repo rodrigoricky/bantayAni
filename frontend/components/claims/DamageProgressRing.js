@@ -4,7 +4,7 @@ export default function DamageProgressRing({ percentage, size = 160 }) {
   const strokeDash = (percentage / 100) * circumference;
 
   const strokeColor =
-    percentage >= 70 ? '#dc2626' : percentage >= 40 ? '#f59e0b' : '#16a34a';
+    percentage >= 70 ? '#dc2626' : percentage >= 40 ? '#f59e0b' : '#2563eb';
 
   const center = size / 2;
 

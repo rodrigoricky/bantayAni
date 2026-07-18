@@ -16,7 +16,7 @@ VALUES (
 INSERT INTO users (email, password_hash, role, municipality_id, first_name, last_name)
 VALUES
 (
-    'mao.naga@da.gov.ph',
+    'mao@bantayani.com',
     '$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC',
     'MAO',
     'camarines-naga',
@@ -24,7 +24,7 @@ VALUES
     'Doe'
 ),
 (
-    'regional.x@da.gov.ph',
+    'regional@bantayani.com',
     '$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC',
     'DA_REGIONAL',
     'camarines-naga',
@@ -32,7 +32,7 @@ VALUES
     'Doe'
 ),
 (
-    'pcic.x@pcic.gov.ph',
+    'pcic@bantayani.com',
     '$2b$12$QuXUxDownoKX6I77sBTapefK2Ivq8MKBYIlchFQ2QoGCoQwHJqsSC',
     'PCIC',
     'camarines-naga',

@@ -9,9 +9,9 @@ import { saveToken, saveUser, isAuthenticated, getUser } from '@/lib/auth';
 import { getDashboardPath } from '@/lib/satelliteView';
 
 const DEMO_ACCOUNTS = [
-  { label: 'MAO Officer', email: 'mao.naga@da.gov.ph' },
-  { label: 'DA Regional', email: 'regional.x@da.gov.ph' },
-  { label: 'PCIC Officer', email: 'pcic.x@pcic.gov.ph' },
+  { label: 'MAO Officer', email: 'mao@bantayani.com' },
+  { label: 'DA Regional', email: 'regional@bantayani.com' },
+  { label: 'PCIC Officer', email: 'pcic@bantayani.com' },
 ];
 
 export default function LoginPage() {
@@ -87,7 +87,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(''); }}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="Enter your email"
               required
             />
@@ -100,7 +100,7 @@ export default function LoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Enter your password"
                 required
               />
@@ -126,7 +126,7 @@ export default function LoginPage() {
             id="submit-btn"
             type="submit"
             disabled={loading}
-            className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-medium rounded-lg py-2.5 transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium rounded-lg py-2.5 transition-colors flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Sign In
@@ -146,7 +146,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => fillDemoCredentials(account.email)}
-              className="text-xs font-medium text-gray-600 hover:text-green-700 text-left"
+              className="text-xs font-medium text-gray-600 hover:text-blue-700 text-left"
             >
               {account.label}
             </button>
@@ -154,7 +154,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemoCredentials(account.email)}
-                className="text-xs font-mono text-gray-500 hover:text-green-700"
+                className="text-xs font-mono text-gray-500 hover:text-blue-700"
               >
                 {account.email}
               </button>
@@ -167,7 +167,7 @@ export default function LoginPage() {
                 <Copy className="w-3 h-3" />
               </button>
               {copiedEmail === account.email && (
-                <span className="text-[10px] text-green-600">Copied!</span>
+                <span className="text-[10px] text-blue-600">Copied!</span>
               )}
             </div>
           </div>

@@ -45,7 +45,7 @@ App: http://localhost:3000 | API docs: http://localhost:8000/docs
 
 | Field    | Value                  |
 |----------|------------------------|
-| Email    | `mao.naga@da.gov.ph`   |
+| Email    | `mao@bantayani.com`   |
 | Password | `demo123`              |
 
 ### Demo Claim Verification

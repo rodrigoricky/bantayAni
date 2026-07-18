@@ -294,7 +294,7 @@ export default function AddFarmerModal({
                     <button
                       type="button"
                       onClick={handleFinishDrawing}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
                     >
                       <Check className="w-3.5 h-3.5" />
                       Finish Drawing

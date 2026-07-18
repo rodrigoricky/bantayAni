@@ -1,8 +1,8 @@
 const VARIANTS = {
   primary:
-    'text-white bg-indigo-600 hover:bg-indigo-700 border-transparent focus:ring-indigo-500',
+    'text-white bg-blue-600 hover:bg-blue-700 border-transparent focus:ring-blue-500',
   secondary:
-    'text-gray-700 bg-white hover:bg-gray-50 border-gray-200 focus:ring-indigo-500',
+    'text-gray-700 bg-white hover:bg-gray-50 border-gray-200 focus:ring-blue-500',
   danger:
     'text-white bg-red-600 hover:bg-red-700 border-transparent focus:ring-red-500',
   dark:

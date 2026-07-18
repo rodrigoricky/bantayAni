@@ -64,7 +64,7 @@ export function getNdviChangeDisplay(metrics) {
       label: 'NDVI Gain',
       value: `+${Math.abs(metrics.ndviChange).toFixed(3)}`,
       subtext: metrics.daysSpan ? `Over ${metrics.daysSpan} days` : 'Vegetation improved',
-      signal: { icon: 'TrendingUp', color: 'text-green-600' },
+      signal: { icon: 'TrendingUp', color: 'text-blue-600' },
       noChange: false,
     };
   }
@@ -151,12 +151,12 @@ export function buildAiAssessmentSections(result) {
 }
 
 const STATUS_DISPLAY = {
-  APPROVED: { label: 'APPROVED', color: 'text-green-600' },
+  APPROVED: { label: 'APPROVED', color: 'text-blue-600' },
   REJECTED: { label: 'REJECTED', color: 'text-red-600' },
   FLAGGED: { label: 'FLAGGED', color: 'text-amber-600' },
   PENDING: { label: 'PENDING', color: 'text-amber-600' },
   SUBMITTED: { label: 'SUBMITTED', color: 'text-amber-600' },
-  VERIFIED: { label: 'VERIFIED', color: 'text-green-600' },
+  VERIFIED: { label: 'VERIFIED', color: 'text-blue-600' },
 };
 
 export function getStatusDisplay(status) {
@@ -195,7 +195,7 @@ export function getStatusReason(result, metrics) {
 
 export function getNdviDropSignal(dropPct, hasRecovery) {
   if (hasRecovery || dropPct <= 5) {
-    return { icon: 'TrendingUp', color: 'text-green-600' };
+    return { icon: 'TrendingUp', color: 'text-blue-600' };
   }
   if (dropPct > 20) {
     return { icon: 'TrendingDown', color: 'text-red-600' };
@@ -203,12 +203,12 @@ export function getNdviDropSignal(dropPct, hasRecovery) {
   if (dropPct > 5) {
     return { icon: 'TrendingDown', color: 'text-amber-600' };
   }
-  return { icon: 'ArrowRight', color: 'text-green-600' };
+  return { icon: 'ArrowRight', color: 'text-blue-600' };
 }
 
 export function getRainfallSignal(deviation) {
   if (deviation == null || deviation === 0) {
-    return { icon: 'ArrowRight', color: 'text-green-600' };
+    return { icon: 'ArrowRight', color: 'text-blue-600' };
   }
   if (deviation < 0) {
     return { icon: 'TrendingDown', color: deviation <= -20 ? 'text-red-600' : 'text-amber-600' };
@@ -218,7 +218,7 @@ export function getRainfallSignal(deviation) {
 
 export function getRecoverySignal(trend) {
   if (trend === 'Detected') {
-    return { icon: 'ArrowUpRight', color: 'text-green-600', label: 'Improving' };
+    return { icon: 'ArrowUpRight', color: 'text-blue-600', label: 'Improving' };
   }
   if (trend === 'None') {
     return { icon: 'ArrowDownRight', color: 'text-red-600', label: 'Declining' };

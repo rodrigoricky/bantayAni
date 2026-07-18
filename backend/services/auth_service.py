@@ -59,7 +59,11 @@ def create_access_token(user: dict) -> str:
 
 
 LEGACY_EMAIL_ALIASES = {
-    "mao.kibawe@da.gov.ph": "mao.naga@da.gov.ph",
+    # Pre-rebrand demo accounts (still resolve after email change)
+    "mao.naga@da.gov.ph": "mao@bantayani.com",
+    "mao.kibawe@da.gov.ph": "mao@bantayani.com",
+    "regional.x@da.gov.ph": "regional@bantayani.com",
+    "pcic.x@pcic.gov.ph": "pcic@bantayani.com",
 }
 
 

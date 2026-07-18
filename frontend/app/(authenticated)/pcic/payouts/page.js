@@ -95,7 +95,7 @@ export default function PCICPayoutsPage() {
       render: (row) => (
         <span className={`text-xs font-medium px-2.5 py-1 rounded-full border ${
           row.payout_status === 'PAID'
-            ? 'text-green-600 border-green-200 bg-green-50'
+            ? 'text-blue-600 border-blue-200 bg-blue-50'
             : 'text-amber-600 border-amber-200 bg-amber-50'
         }`}
         >

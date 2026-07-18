@@ -1,10 +1,10 @@
 'use client';
 
 const STATUS_DOTS = {
-  healthy: { dot: 'bg-green-600', text: 'text-green-600' },
+  healthy: { dot: 'bg-blue-600', text: 'text-blue-600' },
   watch: { dot: 'bg-amber-600', text: 'text-amber-600' },
   critical: { dot: 'bg-red-600', text: 'text-red-600' },
-  approved: { dot: 'bg-green-600', text: 'text-green-600' },
+  approved: { dot: 'bg-blue-600', text: 'text-blue-600' },
   flagged: { dot: 'bg-amber-600', text: 'text-amber-600' },
   rejected: { dot: 'bg-red-600', text: 'text-red-600' },
   pending: { dot: 'bg-amber-600', text: 'text-amber-600' },
