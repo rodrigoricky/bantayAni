@@ -1,13 +1,33 @@
 """Google Earth Engine initialization with graceful demo fallback."""
 
+import json
 import logging
 import os
+import tempfile
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 EE_AVAILABLE = False
 _ee = None
+
+
+def resolve_earth_engine_credentials_path():
+    """Resolve the configured key path without assuming a container layout.
+
+    Render provides an absolute secret-file path. Local development commonly
+    uses ``./credentials/earth-engine-key.json`` from the backend directory.
+    An explicit environment value always wins; the repository path is only a
+    local compatibility fallback when the variable is unset.
+    """
+    backend_root = Path(__file__).resolve().parent.parent
+    configured_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+
+    if configured_path:
+        path = Path(configured_path)
+        return path if path.is_absolute() else backend_root / path
+
+    return backend_root / "credentials" / "earth-engine-key.json"
 
 
 def initialize_earth_engine():
@@ -21,26 +41,35 @@ def initialize_earth_engine():
         logger.warning("earthengine-api not installed. Using demo satellite mode.")
         return False
 
-    creds_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")
-    backend_root = Path(__file__).resolve().parent.parent
-    if not creds_path:
-        creds_path = str(backend_root / "credentials" / "earth-engine-key.json")
-    elif not Path(creds_path).is_absolute():
-        creds_path = str(backend_root / creds_path)
+    inline_credentials = os.getenv("GOOGLE_EE_CREDENTIALS_JSON", "").strip()
+    configured_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    creds_path = resolve_earth_engine_credentials_path()
+
+    if inline_credentials:
+        try:
+            json.loads(inline_credentials)
+            inline_path = Path(tempfile.gettempdir()) / "bantayani-earth-engine-key.json"
+            inline_path.write_text(inline_credentials, encoding="utf-8")
+            creds_path = inline_path
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("Inline Earth Engine credentials are invalid: %s", exc)
+            return False
 
     project = os.getenv("GOOGLE_EE_PROJECT", "")
     try:
-        if creds_path and Path(creds_path).exists():
+        if creds_path.exists():
             with open(creds_path) as f:
-                import json
                 key_data = json.load(f)
             if not project:
                 project = key_data.get("project_id", "")
             credentials = _ee.ServiceAccountCredentials(
                 email=key_data.get("client_email"),
-                key_file=creds_path,
+                key_file=str(creds_path),
             )
             _ee.Initialize(credentials, project=project or None)
+        elif configured_path:
+            logger.error("Configured Earth Engine credentials file not found: %s", creds_path)
+            return False
         else:
             _ee.Initialize(project=project or None)
 

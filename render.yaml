@@ -19,7 +19,7 @@ services:
       - key: API_URL
         value: https://api.bantayani.cloud
       - key: CORS_ORIGINS
-        value: https://bantayani.cloud,https://www.bantayani.cloud
+        value: https://bantayani.cloud,https://www.bantayani.cloud,http://localhost:3000,http://127.0.0.1:3000
       - key: VERIFY_BASE_URL
         value: https://bantayani.cloud
       - key: DEEPSEEK_MODEL
