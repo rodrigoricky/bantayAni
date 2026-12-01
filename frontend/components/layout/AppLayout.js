@@ -58,7 +58,7 @@ export default function AppLayout({ children }) {
   useEffect(() => {
     setIsAuthenticated(!!getToken() && pathname !== '/login');
   }, [pathname]);
-  const fullBleed = pathname === '/dashboard';
+  const fullBleed = pathname === '/dashboard' || pathname === '/dashboard/';
   const chatLimited = chatMessageCount >= MAX_CHAT_MESSAGES;
 
   useEffect(() => {
