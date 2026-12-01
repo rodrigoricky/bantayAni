@@ -22,11 +22,10 @@ function fromMultiPolygon(coordinates, fallback) {
  * geometries remain unchanged in the application data and API responses.
  */
 export function clipFarmVisualization(farmData, floodData, floodEnabled) {
-  if (!floodEnabled) return farmData;
-
-  const floodGeometry = floodData?.features?.[0]?.geometry;
-  const floodMultiPolygon = asMultiPolygon(floodGeometry);
-  if (!floodMultiPolygon) return farmData;
+  const floodMultiPolygons = floodEnabled
+    ? (floodData?.features || []).map((feature) => asMultiPolygon(feature.geometry)).filter(Boolean)
+    : [];
+  const occupiedFarmAreas = [];
 
   return {
     ...farmData,
@@ -35,22 +34,46 @@ export function clipFarmVisualization(farmData, floodData, floodEnabled) {
       if (!farmMultiPolygon) return [];
 
       try {
-        const overlap = intersection(farmMultiPolygon, floodMultiPolygon);
-        const clipped = overlap.length ? difference(farmMultiPolygon, floodMultiPolygon) : farmMultiPolygon;
+        let clipped = farmMultiPolygon;
+        let floodOverlap = false;
+        let farmOverlap = false;
+
+        // Flood is drawn independently and takes visual priority.
+        floodMultiPolygons.forEach((floodMultiPolygon) => {
+          if (!clipped.length) return;
+          const overlap = intersection(farmMultiPolygon, floodMultiPolygon);
+          if (overlap.length) {
+            floodOverlap = true;
+            clipped = difference(clipped, floodMultiPolygon);
+          }
+        });
+
+        // Keep each displayed farm parcel independent from earlier parcels.
+        occupiedFarmAreas.forEach((occupiedArea) => {
+          if (!clipped.length) return;
+          const overlap = intersection(clipped, occupiedArea);
+          if (overlap.length) {
+            farmOverlap = true;
+            clipped = difference(clipped, occupiedArea);
+          }
+        });
+
         const displayGeometry = fromMultiPolygon(clipped, feature.geometry);
 
         // A fully inundated farm is intentionally absent from the farm fill:
         // the flood source owns that visual area and remains independently
         // inspectable as the blue inundation layer.
         if (!displayGeometry) return [];
+        occupiedFarmAreas.push(asMultiPolygon(displayGeometry));
 
         return [{
           ...feature,
           geometry: displayGeometry,
           properties: {
             ...feature.properties,
-            flood_overlap: overlap.length > 0,
-            visualization_clipped: overlap.length > 0,
+            flood_overlap: floodOverlap,
+            farm_overlap: farmOverlap,
+            visualization_clipped: floodOverlap || farmOverlap,
           },
         }];
       } catch (error) {
