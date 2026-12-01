@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   GeoJSON,
   MapContainer,
@@ -9,6 +9,7 @@ import {
   Polygon,
   Popup,
   TileLayer,
+  Tooltip,
   useMap,
 } from 'react-leaflet';
 import L from 'leaflet';
@@ -16,6 +17,7 @@ import { ChevronDown, ChevronUp, Eye, EyeOff, Map as MapIcon, Satellite } from '
 import 'leaflet/dist/leaflet.css';
 import { getNDVIColor } from '@/lib/ndvi';
 import { useSatelliteDate } from '@/lib/SatelliteDateContext';
+import { buildDemoMapFarms } from '@/lib/demoFarmGeometries';
 import FarmPopup from './FarmPopup';
 
 const BASE_LAYERS = {
@@ -53,6 +55,15 @@ const SEVERITY_LEGEND = [
   { label: 'Severe', color: '#F37056' },
   { label: 'Evidence unavailable', color: '#9CA3AF' },
 ];
+
+const MAP_SEVERITY_COLORS = {
+  healthy: { fill: '#24B487', stroke: '#168F73' },
+  low: { fill: '#96CD50', stroke: '#6E9F2D' },
+  moderate: { fill: '#F3CE24', stroke: '#C6A414' },
+  significant: { fill: '#FFAE2B', stroke: '#D77E10' },
+  severe: { fill: '#F37056', stroke: '#C95143' },
+  unknown: { fill: '#9CA3AF', stroke: '#717B88' },
+};
 
 function toLatLngs(polygon) {
   if (!polygon) return null;
@@ -161,6 +172,7 @@ function WorkspaceControls({
   hasReference,
   hasFlood,
   hideLayerSwitcher,
+  demoMode,
 }) {
   if (hideLayerSwitcher) return null;
 
@@ -192,6 +204,7 @@ function WorkspaceControls({
                 </div>
               ))}
             </div>
+            {demoMode && <p className="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-[10px] leading-4 text-amber-800">Demonstration geometry and conditions are simulated for visualization only.</p>}
           </div>
           <div className="border-t border-slate-100 pt-3">
             <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -237,7 +250,8 @@ export default function MapView({
   onFarmSelect,
   onFarmClick,
   selectedFarm,
-  satellite = true,
+  satellite = false,
+  demoMode = false,
   singleFarm,
   highlightFarm,
   hideDateOverlay = false,
@@ -270,7 +284,11 @@ export default function MapView({
     setBaseLayer(satellite ? 'satellite' : 'light');
   }, [satellite]);
 
-  const displayFarms = singleFarm ? [singleFarm] : farms;
+  const displayFarms = useMemo(() => (
+    demoMode
+      ? buildDemoMapFarms(farms, satelliteDate, singleFarm)
+      : (singleFarm ? [singleFarm] : farms)
+  ), [demoMode, farms, satelliteDate, singleFarm]);
   const layer = BASE_LAYERS[baseLayer] || BASE_LAYERS.light;
 
   return (
@@ -319,7 +337,9 @@ export default function MapView({
           const positions = toLatLngs(farm.polygon);
           if (!positions?.length) return null;
           const isUnknown = dateLoading || farm.status === 'UNKNOWN' || farm.health_status === 'unknown';
-          const ndviColors = isUnknown ? { fill: 'rgba(156, 163, 175, 0.42)', stroke: '#9CA3AF' } : getNDVIColor(farm.latest_ndvi);
+          const ndviColors = isUnknown
+            ? MAP_SEVERITY_COLORS.unknown
+            : (farm.demo_severity ? MAP_SEVERITY_COLORS[farm.demo_severity] : getNDVIColor(farm.latest_ndvi));
           const isSelected = selectedFarm?.id === farm.id || highlightFarm?.id === farm.id;
           const isHovered = hoveredFarmId === farm.id;
           return (
@@ -329,21 +349,24 @@ export default function MapView({
               pathOptions={{
                 color: isSelected ? '#0F6470' : ndviColors.stroke,
                 fillColor: ndviColors.fill,
-                fillOpacity: dateLoading ? 0.18 : (isSelected || isHovered ? 0.52 : (baseLayer === 'satellite' ? 0.3 : 0.42)),
+                fillOpacity: dateLoading ? 0.18 : (isSelected || isHovered ? (baseLayer === 'satellite' ? 0.56 : 0.68) : (baseLayer === 'satellite' ? 0.46 : 0.58)),
                 weight: isSelected ? 2.6 : (isHovered ? 1.8 : 1.1),
                 opacity: isSelected || isHovered ? 1 : 0.88,
                 className: 'bantayani-parcel-overlay',
               }}
               eventHandlers={{ click: () => handleFarmClick?.(farm), mouseover: () => setHoveredFarmId(farm.id), mouseout: () => setHoveredFarmId(null) }}
             >
-              <Popup><FarmPopup farm={farm} /></Popup>
+              <Tooltip direction="top" sticky>
+                {farm.id} · {farm.demo_severity || farm.status || 'Evidence unavailable'}
+              </Tooltip>
+              {!demoMode && <Popup><FarmPopup farm={farm} /></Popup>}
             </Polygon>
           );
         })}
         </Pane>
       </MapContainer>
 
-      {!hideLegend && <WorkspaceControls activeTab={activeTab} setActiveTab={setActiveTab} collapsed={controlsCollapsed} setCollapsed={setControlsCollapsed} baseLayer={baseLayer} setBaseLayer={setBaseLayer} visibleLayers={visibleLayers} setVisibleLayers={setVisibleLayers} hasReference={Boolean(referenceGeoJson)} hasFlood={Boolean(floodGeoJson)} hideLayerSwitcher={hideLayerSwitcher} />}
+      {!hideLegend && <WorkspaceControls activeTab={activeTab} setActiveTab={setActiveTab} collapsed={controlsCollapsed} setCollapsed={setControlsCollapsed} baseLayer={baseLayer} setBaseLayer={setBaseLayer} visibleLayers={visibleLayers} setVisibleLayers={setVisibleLayers} hasReference={Boolean(referenceGeoJson)} hasFlood={Boolean(floodGeoJson)} hideLayerSwitcher={hideLayerSwitcher} demoMode={demoMode} />}
 
       {satellite && !hideDateOverlay && (
         <div className="pointer-events-none absolute left-4 top-[190px] z-[900] rounded-lg border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">

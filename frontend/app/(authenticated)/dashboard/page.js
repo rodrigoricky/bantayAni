@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Eye, XCircle, Loader2 } from 'lucide-react';
@@ -13,6 +13,7 @@ import SentinelImagePanel from '@/components/map/SentinelImagePanel';
 import MapDataDrawer from '@/components/map/MapDataDrawer';
 import Toast from '@/components/common/Toast';
 import { formatLongDate } from '@/lib/dateUtils';
+import { buildDemoMapFarms } from '@/lib/demoFarmGeometries';
 
 const GoogleMapView = dynamic(() => import('@/components/map/GoogleMapView'), {
   ssr: false,
@@ -243,6 +244,8 @@ export default function DashboardPage() {
     setScanToast({ type: 'success', message });
   };
 
+  const demoFarms = useMemo(() => buildDemoMapFarms(farms, satelliteDate), [farms, satelliteDate]);
+
   if (loading) {
     return (
       <div className="relative h-full min-h-0 w-full overflow-hidden">
@@ -275,6 +278,7 @@ export default function DashboardPage() {
           selectedFarm={selectedFarm}
           onFarmClick={setSelectedFarm}
           ndviTileUrl={ndviTileUrl}
+          demoMode
           referenceGeoJson={activeEvent?.boundary ? { type: 'Feature', geometry: activeEvent.boundary, properties: { name: activeEvent.name } } : null}
           dateLoading={dateLoading}
           hideDateOverlay
@@ -343,7 +347,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="pointer-events-auto absolute inset-x-0 bottom-0">
-          <MapDataDrawer farms={farms} selectedFarm={selectedFarm} onSelect={setSelectedFarm} />
+          <MapDataDrawer farms={demoFarms} selectedFarm={selectedFarm} onSelect={setSelectedFarm} />
         </div>
       </div>
     </div>

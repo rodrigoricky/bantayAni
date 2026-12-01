@@ -52,6 +52,7 @@ export default function MapDataDrawer({ farms = [], selectedFarm, onSelect }) {
           {expanded ? <ChevronDown className="h-4 w-4 text-slate-500" /> : <ChevronUp className="h-4 w-4 text-slate-500" />}
           <span className="text-sm font-semibold text-slate-900">Farm parcels</span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{visibleFarms.length} visible</span>
+          <span className="hidden rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 sm:inline-flex">Simulated demonstration geometry</span>
         </button>
         <div className="ml-auto flex items-center gap-2">
           <span className="hidden text-[11px] text-slate-400 sm:inline">Select a row to highlight its geometry</span>

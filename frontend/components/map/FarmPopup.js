@@ -11,6 +11,7 @@ export default function FarmPopup({ farm }) {
         <StatusBadge status={farm.status} />
       </div>
       <div className="space-y-1 text-xs text-gray-600">
+        {farm.demo && <p className="mb-2 rounded bg-amber-50 px-2 py-1 text-[10px] leading-4 text-amber-800">Simulated demonstration parcel; not an official boundary.</p>}
         <div className="flex justify-between">
           <span>Crop:</span>
           <span className="font-medium text-gray-900">{farm.crop_type}</span>
