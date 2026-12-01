@@ -1,6 +1,7 @@
 .env
 .env.*
 credentials/*.json
+credentials/earth-engine-key.json
 __pycache__/
 *.py[cod]
 venv/

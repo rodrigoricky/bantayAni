@@ -10,6 +10,16 @@ logger = logging.getLogger(__name__)
 
 EE_AVAILABLE = False
 _ee = None
+RENDER_CREDENTIALS_PATH = Path("/etc/secrets/earth-engine-key.json")
+
+
+def get_runtime_revision():
+    """Return a non-secret build revision when the host exposes one."""
+    for key in ("RENDER_GIT_COMMIT", "GIT_COMMIT", "COMMIT_SHA", "SOURCE_VERSION"):
+        value = os.getenv(key, "").strip()
+        if value:
+            return value
+    return "unknown"
 
 
 def resolve_earth_engine_credentials_path():
@@ -25,9 +35,39 @@ def resolve_earth_engine_credentials_path():
 
     if configured_path:
         path = Path(configured_path)
-        return path if path.is_absolute() else backend_root / path
+        resolved = path if path.is_absolute() else backend_root / path
+        # Render Secret Files are mounted outside the application directory.
+        # This fallback also repairs an older relative Render setting without
+        # ever reading or logging the credential contents.
+        if not path.is_absolute() and RENDER_CREDENTIALS_PATH.is_file():
+            return RENDER_CREDENTIALS_PATH
+        return resolved
+
+    if RENDER_CREDENTIALS_PATH.is_file():
+        return RENDER_CREDENTIALS_PATH
 
     return backend_root / "credentials" / "earth-engine-key.json"
+
+
+def get_earth_engine_startup_diagnostics():
+    """Return safe credential metadata for startup logs and health debugging."""
+    configured_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    resolved_path = resolve_earth_engine_credentials_path()
+    exists = resolved_path.is_file()
+    return {
+        "environment_set": bool(configured_path),
+        "configured_path": configured_path or None,
+        "resolved_path": str(resolved_path),
+        "exists": exists,
+        "readable": exists and os.access(resolved_path, os.R_OK),
+        "source": (
+            "inline_environment_json" if os.getenv("GOOGLE_EE_CREDENTIALS_JSON", "").strip()
+            else "render_secret_file" if resolved_path == RENDER_CREDENTIALS_PATH
+            else "configured_path" if configured_path
+            else "local_fallback"
+        ),
+        "runtime_revision": get_runtime_revision(),
+    }
 
 
 def initialize_earth_engine():

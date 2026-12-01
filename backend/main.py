@@ -45,23 +45,30 @@ async def lifespan(app: FastAPI):
             logger.critical("Demo farm data is corrupted and could not be restored from backup")
 
     try:
-        import os
-        from pathlib import Path
+        from services.earth_engine import get_earth_engine_startup_diagnostics
 
-        credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")
-        if credentials_path and not Path(credentials_path).is_absolute():
-            credentials_path = str(Path(__file__).resolve().parent / credentials_path)
-
-        if not credentials_path:
-            logger.warning("⚠️  GOOGLE_APPLICATION_CREDENTIALS not set. Using demo mode.")
-        elif not Path(credentials_path).exists():
-            logger.error("❌ Credentials file not found: %s", credentials_path)
+        diagnostics = get_earth_engine_startup_diagnostics()
+        logger.info(
+            "Earth Engine credential diagnostics: env_set=%s configured_path=%s resolved_path=%s exists=%s readable=%s source=%s revision=%s",
+            diagnostics["environment_set"],
+            diagnostics["configured_path"],
+            diagnostics["resolved_path"],
+            diagnostics["exists"],
+            diagnostics["readable"],
+            diagnostics["source"],
+            diagnostics["runtime_revision"],
+        )
+        initialized = initialize_earth_engine()
+        logger.info(
+            "Earth Engine initialization success=%s revision=%s",
+            initialized,
+            diagnostics["runtime_revision"],
+        )
+        if initialized:
+            logger.info("✅ Earth Engine initialized successfully")
+            app.state.earth_engine_enabled = True
         else:
-            if initialize_earth_engine():
-                logger.info("✅ Earth Engine initialized successfully")
-                app.state.earth_engine_enabled = True
-            else:
-                logger.warning("⚠️  Earth Engine unavailable. Using demo mode.")
+            logger.warning("Google Earth Engine unavailable; live satellite processing is unavailable")
     except Exception as exc:
         logger.error("❌ Earth Engine initialization failed: %s", exc)
         app.state.earth_engine_enabled = False
