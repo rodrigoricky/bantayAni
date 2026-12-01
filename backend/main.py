@@ -96,7 +96,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+configured_cors_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip()]
+cors_origins = list(dict.fromkeys(configured_cors_origins + [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]))
 
 app.add_middleware(
     CORSMiddleware,
