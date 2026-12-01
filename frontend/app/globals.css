@@ -118,6 +118,36 @@
   background: #f9fafb !important;
 }
 
+.felt-map .maplibregl-map,
+.felt-map .maplibregl-canvas-container,
+.felt-map .maplibregl-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.felt-map .maplibregl-canvas {
+  outline: none;
+}
+
+.felt-map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.felt-map .maplibregl-ctrl-group button {
+  width: 30px;
+  height: 30px;
+}
+
+.felt-map .maplibregl-ctrl-attrib {
+  border-radius: 5px 0 0 0;
+  background: rgba(255, 253, 246, 0.88);
+  color: #68746f;
+  font-size: 10px;
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }

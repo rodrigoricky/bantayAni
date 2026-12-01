@@ -15,7 +15,7 @@ import Toast from '@/components/common/Toast';
 import { formatLongDate } from '@/lib/dateUtils';
 import { buildDemoMapFarms } from '@/lib/demoFarmGeometries';
 
-const GoogleMapView = dynamic(() => import('@/components/map/GoogleMapView'), {
+const FeltMapView = dynamic(() => import('@/components/map/FeltMapView'), {
   ssr: false,
   loading: () => <div className="w-full h-full bg-gray-200 animate-pulse" />,
 });
@@ -271,7 +271,7 @@ export default function DashboardPage() {
       )}
 
       <div className="absolute inset-0">
-        <GoogleMapView
+        <FeltMapView
           farms={farms}
           center={[lat, lng]}
           zoom={15}
