@@ -152,7 +152,7 @@ export default function FeltMapView({
       map.addSource('felt-flood', { type: 'geojson', data: floodData, promoteId: 'id' });
       map.addLayer({ id: 'felt-flood-fill', type: 'fill', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'fill-color': '#72BACD', 'fill-opacity': 0.46 } }, beforeBuildings);
       map.addLayer({ id: 'felt-flood-boundary', type: 'line', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'line-color': '#568B9B', 'line-width': 0.9, 'line-opacity': 0.76 } }, beforeBuildings);
-      map.jumpTo({ center: [123.215, 13.585], zoom: 15.8 });
+      map.jumpTo({ center: [123.215, 13.585], zoom: 14.6 });
       map.on('mousemove', 'felt-farm-fill', (event) => {
         map.getCanvas().style.cursor = 'pointer';
         const feature = event.features?.[0];
