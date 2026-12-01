@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AttributionControl, LngLatBounds, Map, NavigationControl } from 'maplibre-gl';
+import { AttributionControl, Map, NavigationControl } from 'maplibre-gl';
 import { ChevronDown, ChevronUp, Eye, EyeOff, Map as MapIcon, Satellite, X } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useSatelliteDate } from '@/lib/SatelliteDateContext';
@@ -67,20 +67,6 @@ function farmsGeoJson(farms) {
       geometry: geometryForFarm(farm),
     })).filter((feature) => feature.geometry),
   };
-}
-
-function boundsForGeoJson(collection) {
-  const points = [];
-  const visit = (value) => {
-    if (!Array.isArray(value)) return;
-    if (value.length === 2 && typeof value[0] === 'number') points.push(value);
-    else value.forEach(visit);
-  };
-  collection.features.forEach((feature) => visit(feature.geometry?.coordinates));
-  if (!points.length) return null;
-  const bounds = new LngLatBounds(points[0], points[0]);
-  points.slice(1).forEach((point) => bounds.extend(point));
-  return bounds;
 }
 
 function ToggleRow({ label, checked, onChange }) {
@@ -166,8 +152,7 @@ export default function FeltMapView({
       map.addSource('felt-flood', { type: 'geojson', data: floodData, promoteId: 'id' });
       map.addLayer({ id: 'felt-flood-fill', type: 'fill', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'fill-color': '#72BACD', 'fill-opacity': 0.46 } }, beforeBuildings);
       map.addLayer({ id: 'felt-flood-boundary', type: 'line', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'line-color': '#568B9B', 'line-width': 0.9, 'line-opacity': 0.76 } }, beforeBuildings);
-      const bounds = boundsForGeoJson(farmData);
-      if (bounds) map.fitBounds(bounds, { padding: { top: 90, right: 90, bottom: 90, left: 90 }, maxZoom: 15.2, duration: 0 });
+      map.jumpTo({ center: [123.215, 13.585], zoom: 15.8 });
       map.on('mousemove', 'felt-farm-fill', (event) => {
         map.getCanvas().style.cursor = 'pointer';
         const feature = event.features?.[0];
