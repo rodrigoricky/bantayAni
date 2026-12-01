@@ -88,6 +88,31 @@ function MapBoundsController({ farms }) {
   return null;
 }
 
+function MapSizeInvalidator() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const invalidate = () => map.invalidateSize({ pan: false, debounceMoveend: true });
+
+    invalidate();
+    const frame = requestAnimationFrame(invalidate);
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(invalidate)
+      : null;
+    observer?.observe(container);
+    window.addEventListener('resize', invalidate);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', invalidate);
+    };
+  }, [map]);
+
+  return null;
+}
+
 function ResilientTileLayer({ layer }) {
   const [useFallback, setUseFallback] = useState(false);
 
@@ -265,6 +290,7 @@ export default function MapView({
         boxZoom={!drawingMode}
         preferCanvas
       >
+        <MapSizeInvalidator />
         <ResilientTileLayer layer={layer} />
         <Pane name="reference-boundaries" style={{ zIndex: 410 }}>
           {visibleLayers.reference && referenceGeoJson && <GeoJSON data={referenceGeoJson} pathOptions={{ color: '#64748B', weight: 1, opacity: 0.55, fillOpacity: 0 }} />}

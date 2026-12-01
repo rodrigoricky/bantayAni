@@ -9,9 +9,8 @@ import { getUser, getToken } from '@/lib/auth';
 import { useSatelliteDate } from '@/lib/SatelliteDateContext';
 import { statusFromNdvi } from '@/lib/ndvi';
 import Badge from '@/components/common/Badge';
-import HealthDistributionCard from '@/components/dashboard/HealthDistributionCard';
-import MunicipalitySummaryCard from '@/components/dashboard/MunicipalitySummaryCard';
 import SentinelImagePanel from '@/components/map/SentinelImagePanel';
+import MapDataDrawer from '@/components/map/MapDataDrawer';
 import Toast from '@/components/common/Toast';
 import { formatLongDate } from '@/lib/dateUtils';
 
@@ -28,6 +27,7 @@ export default function DashboardPage() {
   const [farms, setFarms] = useState([]);
   const [stats, setStats] = useState({ healthy_count: 0, watch_count: 0, critical_count: 0 });
   const [municipality, setMunicipality] = useState(null);
+  const [activeEvent, setActiveEvent] = useState(null);
   const [ndviSource, setNdviSource] = useState('unavailable');
   const [selectedFarm, setSelectedFarm] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -77,7 +77,12 @@ export default function DashboardPage() {
     if (!initialLoadDone.current) setLoading(true);
 
     try {
-      await fetchFarmsFast(user.municipality_id, satelliteDate);
+      const [, eventsResponse] = await Promise.all([
+        fetchFarmsFast(user.municipality_id, satelliteDate),
+        api.get('/events').catch(() => null),
+      ]);
+      const events = eventsResponse?.data?.data?.events || [];
+      setActiveEvent(events.find((event) => event.boundary) || events[0] || null);
       initialLoadDone.current = true;
     } catch (err) {
       if (err.response?.status === 401) router.push('/login');
@@ -240,7 +245,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="relative h-full w-full">
+      <div className="relative h-full min-h-0 w-full overflow-hidden">
         <div className="absolute inset-0 bg-gray-200 animate-pulse" />
       </div>
     );
@@ -249,7 +254,7 @@ export default function DashboardPage() {
   const isLiveNdvi = ndviSource === 'earth-engine' || ndviSource === 'live' || ndviRefreshing;
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full min-h-0 w-full overflow-hidden">
       {scanToast && (
         <Toast
           message={scanToast.message}
@@ -270,11 +275,9 @@ export default function DashboardPage() {
           selectedFarm={selectedFarm}
           onFarmClick={setSelectedFarm}
           ndviTileUrl={ndviTileUrl}
+          referenceGeoJson={activeEvent?.boundary ? { type: 'Feature', geometry: activeEvent.boundary, properties: { name: activeEvent.name } } : null}
           dateLoading={dateLoading}
           hideDateOverlay
-          hideLayerSwitcher
-          hideLegend
-          hideZoomControls
         />
       </div>
 
@@ -293,11 +296,8 @@ export default function DashboardPage() {
       )}
 
       <div className="absolute inset-0 z-30 pointer-events-none">
-        <div className="absolute top-6 left-6 pointer-events-auto hidden md:block">
-          <MunicipalitySummaryCard farms={farms} stats={stats} municipality={municipality} />
-        </div>
-
-        <div className="absolute top-6 right-6 pointer-events-auto hidden md:block">
+        {selectedFarm && (
+          <div className="absolute top-[350px] right-6 w-[340px] max-w-[calc(100vw-2rem)] pointer-events-auto hidden md:block">
             <SentinelImagePanel
               latitude={lat}
               longitude={lng}
@@ -306,18 +306,10 @@ export default function DashboardPage() {
               isDateScanned={isDateScanned}
               onScanComplete={handleScanComplete}
             />
-        </div>
+          </div>
+        )}
 
-        <div className="absolute bottom-6 left-6 pointer-events-auto hidden md:block">
-          <HealthDistributionCard
-            stats={stats}
-            totalFarms={farms.length}
-            farms={farms}
-            satelliteDate={satelliteDate}
-          />
-        </div>
-
-        <div className={`pointer-events-auto transition-all duration-300 absolute top-20 right-6 w-[320px] max-w-[calc(100vw-2rem)] ${selectedFarm ? 'translate-x-0 opacity-100' : 'translate-x-[360px] opacity-0 pointer-events-none'}`}>
+        <div className={`pointer-events-auto transition-all duration-300 absolute top-6 right-6 w-[320px] max-w-[calc(100vw-2rem)] ${selectedFarm ? 'translate-x-0 opacity-100' : 'translate-x-[360px] opacity-0 pointer-events-none'}`}>
           {selectedFarm && (
             <div className={`${CARD_BASE} p-4`}>
               <div className="flex items-start justify-between gap-2 mb-3">
@@ -348,6 +340,10 @@ export default function DashboardPage() {
               </button>
             </div>
           )}
+        </div>
+
+        <div className="pointer-events-auto absolute inset-x-0 bottom-0">
+          <MapDataDrawer farms={farms} selectedFarm={selectedFarm} onSelect={setSelectedFarm} />
         </div>
       </div>
     </div>

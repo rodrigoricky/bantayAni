@@ -145,7 +145,7 @@ export default function AppLayout({ children }) {
   }, [pathname]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white">
+    <div className="flex h-screen min-h-0 w-screen overflow-hidden bg-white">
       <Sidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
@@ -153,15 +153,15 @@ export default function AppLayout({ children }) {
         onToggleCollapse={toggleSidebar}
       />
 
-      <div className="flex flex-1 flex-col min-w-0 min-h-0">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Header
           onMenuClick={() => setMobileOpen(true)}
           onAskAI={() => setChatOpen(true)}
         />
 
-        <main className={`flex-1 min-h-0 bg-gray-50 ${fullBleed ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+        <main className={`relative flex h-[calc(100dvh-3.5rem)] min-h-0 flex-1 bg-gray-50 ${fullBleed ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           <div
-            className={`transition-opacity duration-150 h-full ${
+            className={`relative h-full min-h-0 w-full transition-opacity duration-150 ${
               fadeIn ? 'opacity-100' : 'opacity-0'
             }`}
           >
