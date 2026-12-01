@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { useSatelliteDate } from '@/lib/SatelliteDateContext';
 import { buildDemoMapFarms } from '@/lib/demoFarmGeometries';
 import { demoFloodGeoJson } from '@/lib/demoFloodGeometry';
+import { clipFarmVisualization } from '@/lib/displayGeometry';
 import { createFeltStyle, FELT_BASE_SURFACE_LAYERS, FELT_MAP_ATTRIBUTION } from '@/lib/feltMapStyle';
 
 const EVENT_DATE = '2024-10-25';
@@ -112,6 +113,8 @@ export default function FeltMapView({
   const demoFarms = useMemo(() => buildDemoMapFarms(farms, satelliteDate), [farms, satelliteDate]);
   const farmData = useMemo(() => farmsGeoJson(demoFarms), [demoFarms]);
   const floodData = useMemo(() => demoFloodGeoJson(), []);
+  const postDate = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
+  const displayFarmData = useMemo(() => clipFarmVisualization(farmData, floodData, layers.flood && postDate), [farmData, floodData, layers.flood, postDate]);
   const callbacksRef = useRef({ onFarmClick, demoFarms });
   const hoveredFieldRef = useRef(null);
 
@@ -145,9 +148,9 @@ export default function FeltMapView({
       const postDate = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
       map.addSource('felt-satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, attribution: '© Esri, Maxar, Earthstar Geographics' });
       map.addLayer({ id: 'felt-satellite', type: 'raster', source: 'felt-satellite', layout: { visibility: baseLayer === 'satellite' ? 'visible' : 'none' }, paint: { 'raster-opacity': 1 } }, beforeBuildings);
-      map.addSource('felt-farms', { type: 'geojson', data: farmData, promoteId: 'id' });
-      map.addLayer({ id: 'felt-farm-fill', type: 'fill', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'fill-color': ['match', ['get', 'severity'], 'healthy', COLOR_BY_SEVERITY.healthy, 'low', COLOR_BY_SEVERITY.low, 'moderate', COLOR_BY_SEVERITY.moderate, 'significant', COLOR_BY_SEVERITY.significant, 'severe', COLOR_BY_SEVERITY.severe, '#9CA3AF'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.56, 0.46] } }, beforeBuildings);
-      map.addLayer({ id: 'felt-farm-boundary', type: 'line', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'line-color': ['match', ['get', 'severity'], 'healthy', BOUNDARY_BY_SEVERITY.healthy, 'low', BOUNDARY_BY_SEVERITY.low, 'moderate', BOUNDARY_BY_SEVERITY.moderate, 'significant', BOUNDARY_BY_SEVERITY.significant, 'severe', BOUNDARY_BY_SEVERITY.severe, '#6B7280'], 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 1.1, 0.85], 'line-opacity': 0.74 } }, beforeBuildings);
+      map.addSource('felt-farms', { type: 'geojson', data: displayFarmData, promoteId: 'id' });
+      map.addLayer({ id: 'felt-farm-fill', type: 'fill', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'fill-color': ['match', ['get', 'severity'], 'healthy', COLOR_BY_SEVERITY.healthy, 'low', COLOR_BY_SEVERITY.low, 'moderate', COLOR_BY_SEVERITY.moderate, 'significant', COLOR_BY_SEVERITY.significant, 'severe', COLOR_BY_SEVERITY.severe, '#9CA3AF'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.52, 0.45] } }, beforeBuildings);
+      map.addLayer({ id: 'felt-farm-boundary', type: 'line', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'line-color': ['match', ['get', 'severity'], 'healthy', BOUNDARY_BY_SEVERITY.healthy, 'low', BOUNDARY_BY_SEVERITY.low, 'moderate', BOUNDARY_BY_SEVERITY.moderate, 'significant', BOUNDARY_BY_SEVERITY.significant, 'severe', BOUNDARY_BY_SEVERITY.severe, '#6B7280'], 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.8], 'line-opacity': 0.72 } }, beforeBuildings);
       if (firstSymbol) map.addLayer({ id: 'felt-selected-farm', type: 'line', source: 'felt-farms', filter: ['==', ['get', 'id'], selectedFarm?.id ? String(selectedFarm.id) : ''], paint: { 'line-color': '#0F766E', 'line-width': 2, 'line-opacity': 0.95 } }, firstSymbol);
       map.addSource('felt-flood', { type: 'geojson', data: floodData, promoteId: 'id' });
       map.addLayer({ id: 'felt-flood-fill', type: 'fill', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'fill-color': '#72BACD', 'fill-opacity': 0.46 } }, beforeBuildings);
@@ -190,12 +193,22 @@ export default function FeltMapView({
     const map = mapRef.current;
     if (!map?.isStyleLoaded()) return;
     const post = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
-    if (map.getLayer('felt-farm-fill')) map.setPaintProperty('felt-farm-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], 0.56, baseLayer === 'satellite' ? 0.46 : 0.52]);
+    if (map.getLayer('felt-farm-fill')) map.setPaintProperty('felt-farm-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], 0.52, 0.45]);
     if (map.getLayer('felt-farm-boundary')) map.setPaintProperty('felt-farm-boundary', 'line-color', ['match', ['get', 'severity'], 'healthy', BOUNDARY_BY_SEVERITY.healthy, 'low', BOUNDARY_BY_SEVERITY.low, 'moderate', BOUNDARY_BY_SEVERITY.moderate, 'significant', BOUNDARY_BY_SEVERITY.significant, 'severe', BOUNDARY_BY_SEVERITY.severe, '#6B7280']);
     if (map.getLayer('felt-flood-fill')) map.setLayoutProperty('felt-flood-fill', 'visibility', layers.flood && post ? 'visible' : 'none');
     if (map.getLayer('felt-flood-boundary')) map.setLayoutProperty('felt-flood-boundary', 'visibility', layers.flood && post ? 'visible' : 'none');
     if (map.getLayer('felt-satellite')) map.setLayoutProperty('felt-satellite', 'visibility', baseLayer === 'satellite' ? 'visible' : 'none');
     FELT_BASE_SURFACE_LAYERS.forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', baseLayer === 'satellite' && id !== 'felt-waterway' ? 'none' : 'visible'); });
+    if (map.getLayer('felt-road-label')) {
+      map.setPaintProperty('felt-road-label', 'text-color', baseLayer === 'satellite' ? '#FFFDF6' : '#68746F');
+      map.setPaintProperty('felt-road-label', 'text-halo-color', baseLayer === 'satellite' ? '#34423D' : '#FFFDF6');
+      map.setPaintProperty('felt-road-label', 'text-halo-width', baseLayer === 'satellite' ? 0.8 : 0.9);
+    }
+    if (map.getLayer('felt-place-label')) {
+      map.setPaintProperty('felt-place-label', 'text-color', baseLayer === 'satellite' ? '#FFFDF6' : '#68746F');
+      map.setPaintProperty('felt-place-label', 'text-halo-color', baseLayer === 'satellite' ? '#34423D' : '#FFFDF6');
+      map.setPaintProperty('felt-place-label', 'text-halo-width', baseLayer === 'satellite' ? 0.9 : 1);
+    }
   }, [baseLayer, layers.flood, satelliteDate]);
 
   useEffect(() => {
@@ -217,9 +230,9 @@ export default function FeltMapView({
     if (source?.setData) {
       if (hoveredFieldRef.current !== null) setSafeFeatureState(map, 'felt-farms', { id: hoveredFieldRef.current }, { hover: false });
       hoveredFieldRef.current = null;
-      source.setData(farmData);
+      source.setData(displayFarmData);
     }
-  }, [farmData]);
+  }, [displayFarmData]);
 
   return (
     <div className="felt-map relative h-full min-h-[360px] w-full overflow-hidden bg-[#F2F1E9]">
