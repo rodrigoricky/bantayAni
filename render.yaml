@@ -32,6 +32,10 @@ services:
         sync: false
       - key: VERIFY_SECRET
         sync: false
+      - key: ALLOW_DEMO_LOGIN
+        value: "true"
+      - key: DEMO_LOGIN_PASSWORD
+        value: demo123
       - key: DEEPSEEK_API_KEY
         sync: false
       - key: OPENROUTER_API_KEY

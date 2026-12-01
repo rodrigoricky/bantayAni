@@ -8,10 +8,13 @@ import api from '@/lib/api';
 import { saveToken, saveUser, isAuthenticated, getUser } from '@/lib/auth';
 import { getDashboardPath } from '@/lib/satelliteView';
 
+// These are intentionally visible for the public demonstration environment.
+// The backend applies the same explicit demo-account policy.
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD || 'demo123';
 const DEMO_ACCOUNTS = [
-  { label: 'MAO Officer', email: 'mao@bantayani.com' },
-  { label: 'DA Regional', email: 'regional@bantayani.com' },
-  { label: 'PCIC Officer', email: 'pcic@bantayani.com' },
+  { label: 'MAO Officer', email: 'mao.naga@da.gov.ph' },
+  { label: 'DA Regional', email: 'regional.x@da.gov.ph' },
+  { label: 'PCIC Officer', email: 'pcic.x@pcic.gov.ph' },
 ];
 
 export default function LoginPage() {
@@ -33,7 +36,7 @@ export default function LoginPage() {
 
   const fillDemoCredentials = (demoEmail) => {
     setEmail(demoEmail);
-    setPassword('demo123');
+    setPassword(DEMO_PASSWORD);
     setError('');
     submitRef.current?.focus();
   };
@@ -87,7 +90,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(''); }}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
               placeholder="Enter your email"
               required
             />
@@ -100,7 +103,7 @@ export default function LoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 placeholder="Enter your password"
                 required
               />
@@ -126,7 +129,7 @@ export default function LoginPage() {
             id="submit-btn"
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium rounded-lg py-2.5 transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-medium rounded-lg py-2.5 transition-colors flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Sign In
@@ -139,14 +142,14 @@ export default function LoginPage() {
       </div>
 
       <div className="bg-white/80 border border-gray-100 rounded-xl shadow-sm p-4 max-w-[420px] w-full mx-auto mt-4">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Demo Access</p>
-        <p className="text-xs text-gray-400 mb-3">All accounts use password: demo123</p>
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Demonstration Access</p>
+        <p className="text-xs text-gray-400 mb-3">Select a role to fill the production demonstration credentials. Password: <span className="font-mono text-gray-600">{DEMO_PASSWORD}</span></p>
         {DEMO_ACCOUNTS.map((account) => (
           <div key={account.email} className="flex items-center justify-between py-1.5">
             <button
               type="button"
               onClick={() => fillDemoCredentials(account.email)}
-              className="text-xs font-medium text-gray-600 hover:text-blue-700 text-left"
+              className="text-xs font-medium text-gray-600 hover:text-green-700 text-left"
             >
               {account.label}
             </button>
@@ -154,7 +157,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemoCredentials(account.email)}
-                className="text-xs font-mono text-gray-500 hover:text-blue-700"
+                className="text-xs font-mono text-gray-500 hover:text-green-700"
               >
                 {account.email}
               </button>
@@ -167,7 +170,7 @@ export default function LoginPage() {
                 <Copy className="w-3 h-3" />
               </button>
               {copiedEmail === account.email && (
-                <span className="text-[10px] text-blue-600">Copied!</span>
+                <span className="text-[10px] text-green-600">Copied!</span>
               )}
             </div>
           </div>

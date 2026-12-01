@@ -1,6 +1,7 @@
 import logging
 import os
 import time
+import hmac
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -34,6 +35,35 @@ _ATTEMPT_WINDOW_SECONDS = 5 * 60
 _BLOCK_DURATION_SECONDS = 15 * 60
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 JWT_EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", "24"))
+ALLOW_DEMO_LOGIN = os.getenv("ALLOW_DEMO_LOGIN", "true").strip().lower() in ("1", "true", "yes", "on")
+DEMO_LOGIN_PASSWORD = os.getenv("DEMO_LOGIN_PASSWORD", "demo123")
+
+DEMO_USERS = {
+    "mao@bantayani.com": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "email": "mao@bantayani.com",
+        "role": "MAO",
+        "municipality_id": "camarines-naga",
+        "first_name": "John",
+        "last_name": "Doe",
+    },
+    "regional@bantayani.com": {
+        "id": "550e8400-e29b-41d4-a716-446655440001",
+        "email": "regional@bantayani.com",
+        "role": "DA_REGIONAL",
+        "municipality_id": "camarines-naga",
+        "first_name": "Jane",
+        "last_name": "Doe",
+    },
+    "pcic@bantayani.com": {
+        "id": "550e8400-e29b-41d4-a716-446655440002",
+        "email": "pcic@bantayani.com",
+        "role": "PCIC",
+        "municipality_id": "camarines-naga",
+        "first_name": "Juan",
+        "last_name": "Dela Cruz",
+    },
+}
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -117,13 +147,16 @@ def sanitize_user_for_response(user: dict) -> dict:
 
 
 def authenticate_user(email: str, password: str) -> Optional[dict]:
-    email = LEGACY_EMAIL_ALIASES.get(email.lower(), email)
+    email = LEGACY_EMAIL_ALIASES.get(email.strip().lower(), email.strip().lower())
     user = execute_query(
-        "SELECT * FROM users WHERE LOWER(email) = LOWER(%s)",
+        "SELECT * FROM users WHERE LOWER(email) = LOWER(%s) AND is_active = TRUE",
         (email,),
         fetch_one=True,
     )
     if not user:
+        if ALLOW_DEMO_LOGIN and hmac.compare_digest(password, DEMO_LOGIN_PASSWORD):
+            demo_user = DEMO_USERS.get(email)
+            return dict(demo_user) if demo_user else None
         return None
     if not verify_password(password, user["password_hash"]):
         return None
