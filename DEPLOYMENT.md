@@ -1,140 +1,127 @@
-# BantayAni Deployment Guide
+# BantayAni deployment runbook
 
-## Architecture
+## Current architecture
 
-| Service   | Port | Description                          |
-|-----------|------|--------------------------------------|
-| Frontend  | 3000 | Next.js 14 app                       |
-| Backend   | 8000 | FastAPI API (`/api/*`)               |
-| PostgreSQL| 5432 | Production database (or Supabase)    |
+- Frontend: Next.js 14 static export deployed to Cloudflare Pages project
+  `bantayani-web`.
+- Backend: existing FastAPI application packaged as `backend/Dockerfile` and
+  deployed as the Render Free Docker web service `bantayani-api`.
+- Database: the approved Supabase project identified by
+  `SUPABASE_URL` in the local environment; SQL connects through the
+  PostgreSQL URL in `backend/.env` with TLS.
+- Satellite and AI providers remain external integrations. A provider outage
+  returns unavailable/error state; it must not be replaced with fabricated
+  observations.
 
-## Quick Start (Docker Compose)
+## Database deployment
+
+Run from the repository root on a trusted machine:
 
 ```bash
-# From project root
-docker compose up --build
+DATABASE_URL='postgresql://...' ./scripts/migrate_database.sh
 ```
 
-- App: http://localhost:3000
-- API: http://localhost:8000/api
-- API docs: http://localhost:8000/docs
+The migration files are transactional and repeatable:
 
-Postgres is initialized with `database/schema.sql` and `database/seed.sql`.
+- `database/migrations/001_initial_schema.sql`
+- `database/migrations/002_production_security.sql`
 
-### Demo mode without Postgres
+PostGIS is enabled in the `extensions` schema. The historical Kristine seed
+is optional and is classified as `historical_case_study`; it is not
+scientifically validated operational data:
 
-Set `DATABASE_URL=demo` in the backend environment to use JSON files from `data/` instead of PostgreSQL.
-
-## Environment Files
-
-| File | Purpose |
-|------|---------|
-| `frontend/.env.production` | Build-time vars for `npm run build` |
-| `frontend/.env.local` | Local dev overrides (not committed) |
-| `backend/.env.production.example` | Template for production backend secrets |
-| `backend/.env` | Active backend config (copy from `.env.example`) |
-
-### Frontend variables
-
-```env
-NEXT_PUBLIC_API_URL=https://api.your-domain.com/api
-NEXT_PUBLIC_GOOGLE_MAPS_KEY=   # optional
+```bash
+DATABASE_URL='postgresql://...' psql -Xv ON_ERROR_STOP=1 \
+  -f database/seed.sql \
+  -f database/seed_satellite.sql
 ```
 
-`NEXT_PUBLIC_*` vars are baked in at build time. Rebuild the frontend after changing them.
-
-### Backend variables
-
-See `backend/.env.production.example` for the full list. Required for production:
-
-- `DATABASE_URL` — PostgreSQL connection string
-- `JWT_SECRET_KEY` — random 32-byte hex string
-- `CORS_ORIGINS` — comma-separated frontend URL(s)
-
-Optional integrations:
-
-- `GOOGLE_APPLICATION_CREDENTIALS` — Earth Engine NDVI tiles
-- `SENTINEL_HUB_CLIENT_ID` + `SENTINEL_HUB_CLIENT_SECRET` — Sentinel View imagery
-- `DEEPSEEK_API_KEY` — AI chat
-
-### Parcel ID sequencing (production)
-
-When using PostgreSQL, farm parcel IDs and RSBSA numbers must be allocated inside a transaction to avoid collisions under concurrent registration. Use `SELECT ... FOR UPDATE` on the municipality row (or a dedicated `municipality_sequences` table) before computing the next `NAGA-{NNN}` parcel ID and `RSBSA-NAG-{YEAR}-{NNNNN}` number. Demo mode uses atomic read-compute-write on `data/farms.json` with the same max-suffix logic.
-
-## Manual Deployment
-
-### Backend
+Do not seed user accounts. Provision an administrator interactively:
 
 ```bash
 cd backend
-python3.12 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.production.example .env   # edit with real values
-uvicorn main:app --host 0.0.0.0 --port 8000
+python scripts/create_admin.py --email admin@example.gov.ph
 ```
 
-### Frontend
+## Frontend deployment
 
 ```bash
 cd frontend
-npm ci
-cp .env.production .env.local     # edit NEXT_PUBLIC_API_URL
-npm run build
-npm start
+NEXT_PUBLIC_API_URL=https://api.bantayani.cloud/api \
+NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS=false \
+CLOUDFLARE_PAGES=1 npm run build:cloudflare
+npx wrangler pages deploy out --project-name bantayani-web --branch main
 ```
 
-## Supabase (Managed Postgres)
+The temporary Pages URL is `https://bantayani-web.pages.dev`.
 
-1. Create a Supabase project.
-2. Run `database/schema.sql` then `database/seed.sql` in the SQL Editor.
-3. Set `DATABASE_URL` to the Supabase pooler connection string (port 6543).
-4. Add your frontend URL to `CORS_ORIGINS`.
+## Backend deployment on Render Free
 
-## Health Check
+The root `render.yaml` defines the existing FastAPI Docker service. Render
+must use the repository root as the Blueprint location and `backend` as the
+service root directory. The service is configured for the Singapore region,
+the Free plan, and `/api/health` health checks.
 
-```bash
-curl http://localhost:8000/api/health
-```
+Required Render environment variables:
 
-Expected: `{"success":true,"data":{"status":"healthy",...}}`
+| Variable | Configuration |
+| --- | --- |
+| `PORT` | `10000` |
+| `APP_ENV` | `production` |
+| `APP_URL` | `https://bantayani.cloud` |
+| `API_URL` | `https://api.bantayani.cloud` |
+| `CORS_ORIGINS` | `https://bantayani.cloud,https://www.bantayani.cloud` |
+| `VERIFY_BASE_URL` | `https://bantayani.cloud` |
+| `DEEPSEEK_MODEL` | `deepseek-chat` |
+| `GOOGLE_APPLICATION_CREDENTIALS` | `/etc/secrets/earth-engine-key.json` |
+| `DATABASE_URL` | Secret; new Supabase PostgreSQL URL with TLS |
+| `JWT_SECRET_KEY` | Secret; application signing key |
+| `VERIFY_SECRET` | Secret; report verification signing key |
+| `DEEPSEEK_API_KEY` | Secret; if DeepSeek is enabled |
+| `OPENROUTER_API_KEY` | Secret; fallback provider key |
+| `SENTINEL_HUB_CLIENT_ID` | Secret; Sentinel Hub client ID |
+| `SENTINEL_HUB_CLIENT_SECRET` | Secret; Sentinel Hub client secret |
 
-## Demo Credentials
+Upload the existing Earth Engine service-account JSON as a Render Secret File
+named `earth-engine-key.json`. Render exposes Docker secret files at
+`/etc/secrets/earth-engine-key.json`. Do not paste that JSON into Git,
+`render.yaml`, a Dockerfile, or a frontend variable.
 
-| Field    | Value                |
-|----------|----------------------|
-| Email    | `mao.naga@da.gov.ph` |
-| Password | `demo123`            |
+`SUPABASE_URL`, Supabase API keys, and Google Maps browser keys are not needed
+by the FastAPI container. Configure browser-visible Maps keys only in the
+frontend provider configuration if the map requires them.
 
-## Security Configuration (Production)
+Create the service from the Blueprint, enter the `sync: false` values in
+Render's Environment panel, upload the secret file, and deploy. Render then
+provides an `onrender.com` hostname for health testing before the custom domain
+is attached.
 
-### Authentication and rate limiting
+## Domains
 
-- `JWT_SECRET_KEY` must be at least 32 characters of cryptographically random data. The backend logs a critical warning at startup if the key is shorter; in production mode this prevents startup.
-- JWT access tokens currently expire after 24 hours. For production deployments, reduce this to 1 hour and implement refresh tokens or require re-authentication.
-- Login brute-force protection is enabled: 5 failed attempts from the same IP within 5 minutes triggers a 15-minute lockout (HTTP 429). No credentials are logged on failed attempts — only the email and client IP.
-- Login request validation enforces `email` max 255 characters and `password` max 128 characters (HTTP 422 if exceeded).
-- Login responses never include `password_hash` or other sensitive fields — only `id`, `email`, `first_name`, `last_name`, `role`, and `municipality_id`.
+The Cloudflare zone `bantayani.cloud` is active. The Pages custom domains
+`bantayani.cloud` and `www.bantayani.cloud` have been requested but remain
+pending until their CNAME records are present. The current Wrangler OAuth
+token has no DNS write scope.
 
-### CORS
+Required DNS intent:
 
-- Set `CORS_ORIGINS` to your exact frontend domain(s), comma-separated. Never use wildcard `*` in production.
-- Example: `CORS_ORIGINS=https://bantayani.cloud,https://www.bantayani.cloud`
+- Apex `bantayani.cloud` -> Cloudflare Pages project `bantayani-web`.
+- `www.bantayani.cloud` -> `bantayani-web.pages.dev`, with redirect to apex.
+- `api.bantayani.cloud` -> the Render `bantayani-api` web service custom domain.
 
-### Database
+Preserve unrelated records. Do not point the API hostname at the demo Worker.
 
-- All SQL queries use parameterized placeholders (`%s` with psycopg2). Do not concatenate user input into SQL strings.
+## Backups and rollback
 
-### Earth Engine credentials
+Use Supabase's project backup/PITR controls for database recovery. Before a
+schema change, record the migration version and take an export from the
+database dashboard or with `pg_dump` using a migration-only credential.
 
-- Store the service account key outside the repository. Set `GOOGLE_APPLICATION_CREDENTIALS` to the key file path.
-- `backend/credentials/*.json` is gitignored. If a key was ever committed, rotate it in Google Cloud Console immediately.
+Rollback application code by deploying the previous Git commit to Pages and
+Render. Roll back database changes with a forward migration; do not use
+destructive `DROP` statements against production.
 
-### Environment files
+## Validation
 
-- Never commit `.env`, `.env.local`, or `.env.production` with real secrets.
-- Use `backend/.env.production.example` and `frontend/.env.example` as templates only.
-
-### Reverse proxy
-
-- When behind nginx or a load balancer, configure trusted proxy IPs before honoring `X-Forwarded-For` for rate limiting.
+The production validation snapshot is recorded in
+`PRODUCTION_VALIDATION.md`. Re-run the real checks after every deployment.

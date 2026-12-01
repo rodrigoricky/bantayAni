@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: bantayani-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: APP_ENV
+        value: production
+      - key: APP_URL
+        value: https://bantayani.cloud
+      - key: API_URL
+        value: https://api.bantayani.cloud
+      - key: CORS_ORIGINS
+        value: https://bantayani.cloud,https://www.bantayani.cloud
+      - key: VERIFY_BASE_URL
+        value: https://bantayani.cloud
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/earth-engine-key.json
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: VERIFY_SECRET
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: SENTINEL_HUB_CLIENT_ID
+        sync: false
+      - key: SENTINEL_HUB_CLIENT_SECRET
+        sync: false
