@@ -109,15 +109,21 @@ export default function FeltMapView({
     if (!containerRef.current || mapRef.current) return undefined;
     let map;
     try {
-      map = new Map({ container: containerRef.current, style: createFeltStyle(), center: [center[1], center[0]], zoom, minZoom: 10, maxZoom: 18, attributionControl: false, preserveDrawingBuffer: true });
+      map = new Map({ container: containerRef.current, style: createFeltStyle(), center: [center[1], center[0]], zoom, minZoom: 10, maxZoom: 18, attributionControl: false, failIfMajorPerformanceCaveat: false });
     } catch (error) {
+      console.error('BantayAni map initialization failed', error);
       setMapError(error?.message || 'Map renderer could not start');
       return undefined;
     }
     mapRef.current = map;
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     map.addControl(new AttributionControl({ customAttribution: FELT_MAP_ATTRIBUTION, compact: true }), 'bottom-right');
-    map.on('error', (event) => { if (event?.error?.message) setMapError(event.error.message); });
+    map.on('error', (event) => {
+      if (event?.error?.message) {
+        console.error('BantayAni map resource error', event.error);
+        setMapError(event.error.message);
+      }
+    });
 
     map.once('load', () => {
       const beforeBuildings = map.getLayer('felt-building') ? 'felt-building' : undefined;
@@ -214,7 +220,7 @@ export default function FeltMapView({
       <div ref={containerRef} className="absolute inset-0" />
       <FeltMapControls baseLayer={baseLayer} setBaseLayer={setBaseLayer} layers={layers} setLayers={setLayers} collapsed={collapsed} setCollapsed={setCollapsed} />
       <div className="pointer-events-none absolute bottom-3 left-4 z-10 rounded-md border border-amber-200/80 bg-amber-50/95 px-2.5 py-1.5 text-[10px] text-amber-800 shadow-sm">Simulated agricultural zones · not official land records</div>
-      {mapError && <div className="absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-md border border-red-200 bg-white/95 px-3 py-2 text-xs text-red-700 shadow-sm">Vector map failed to load. Check connectivity and retry.</div>}
+      {mapError && <div className="absolute left-1/2 top-4 z-30 max-w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-md border border-red-200 bg-white/95 px-3 py-2 text-xs text-red-700 shadow-sm">Vector map failed to load: {mapError}</div>}
       {selectedZone && <div className="absolute right-4 top-4 z-20 w-[286px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-[0_12px_30px_rgba(15,23,42,0.16)] backdrop-blur-sm"><div className="flex items-start justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">Agricultural condition zone</p><h3 className="mt-1 text-sm font-semibold text-slate-900">{selectedZone.label}</h3></div><button type="button" onClick={() => setSelectedZone(null)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Close zone details"><X className="h-4 w-4" /></button></div><div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600"><div className="flex items-center justify-between"><span>Current demonstration condition</span><span className="font-semibold capitalize text-slate-900">{String(String(satelliteDate || EVENT_DATE) >= EVENT_DATE ? selectedZone.severity_post : selectedZone.severity_pre)}</span></div><p className="mt-3 leading-5 text-slate-400">Regional visualization only. Confirmed crop loss requires parcel-level evidence and validated observations.</p></div></div>}
     </div>
   );
