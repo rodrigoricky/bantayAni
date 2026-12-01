@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     rootDir: backend
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     autoDeployTrigger: commit
