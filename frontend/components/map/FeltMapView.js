@@ -2,21 +2,45 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AttributionControl, LngLatBounds, Map, NavigationControl } from 'maplibre-gl';
-import { ChevronDown, ChevronUp, Eye, EyeOff, Layers, Map as MapIcon, Satellite, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, EyeOff, Map as MapIcon, Satellite, X } from 'lucide-react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useSatelliteDate } from '@/lib/SatelliteDateContext';
 import { buildDemoMapFarms } from '@/lib/demoFarmGeometries';
-import { demoFloodGeoJson, demoZonesGeoJson } from '@/lib/demoAgriculturalZones';
+import { demoFloodGeoJson } from '@/lib/demoFloodGeometry';
 import { createFeltStyle, FELT_BASE_SURFACE_LAYERS, FELT_MAP_ATTRIBUTION } from '@/lib/feltMapStyle';
 
 const EVENT_DATE = '2024-10-25';
 const COLOR_BY_SEVERITY = {
-  healthy: '#78C5B2',
-  low: '#A4D279',
-  moderate: '#F2D369',
-  significant: '#F1B85E',
-  severe: '#EC8B78',
+  healthy: '#24B487',
+  low: '#96CD50',
+  moderate: '#F3CE24',
+  significant: '#FFAE2B',
+  severe: '#F37056',
 };
+
+const BOUNDARY_BY_SEVERITY = {
+  healthy: '#157A5C',
+  low: '#6D9B35',
+  moderate: '#B08C00',
+  significant: '#C07800',
+  severe: '#B64D3B',
+};
+
+function featureId(feature) {
+  return feature?.id === undefined || feature?.id === null || feature.id === ''
+    ? null
+    : feature.id;
+}
+
+function setSafeFeatureState(map, source, feature, state) {
+  const id = featureId(feature);
+  if (!map?.getSource(source) || id === null) return;
+  try {
+    map.setFeatureState({ source, id }, state);
+  } catch (error) {
+    console.warn('BantayAni feature-state update skipped', { source, id, message: error?.message });
+  }
+}
 
 function geometryForFarm(farm) {
   const polygon = farm?.polygon;
@@ -33,8 +57,13 @@ function farmsGeoJson(farms) {
     type: 'FeatureCollection',
     features: farms.map((farm) => ({
       type: 'Feature',
-      id: farm.id,
-      properties: { id: farm.id, label: farm.farmer_name || farm.id, simulated: Boolean(farm.demo) },
+      id: String(farm.id),
+      properties: {
+        id: String(farm.id),
+        label: farm.farmer_name || farm.id,
+        severity: farm.demo_severity || 'unavailable',
+        simulated: Boolean(farm.demo),
+      },
       geometry: geometryForFarm(farm),
     })).filter((feature) => feature.geometry),
   };
@@ -71,8 +100,8 @@ function FeltMapControls({ baseLayer, setBaseLayer, layers, setLayers, collapsed
         {!collapsed && <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400"><button type="button" onClick={() => setTab('legend')} className={`border-b-2 px-1.5 py-1 ${tab === 'legend' ? 'border-teal-600 text-slate-900' : 'border-transparent'}`}>Legend</button><button type="button" onClick={() => setTab('layers')} className={`border-b-2 px-1.5 py-1 ${tab === 'layers' ? 'border-teal-600 text-slate-900' : 'border-transparent'}`}>Layers</button></div>}
         <button type="button" onClick={() => setCollapsed((value) => !value)} className="ml-auto rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label={collapsed ? 'Expand map controls' : 'Collapse map controls'}>{collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}</button>
       </div>
-      {!collapsed && tab === 'legend' && <div className="space-y-3 px-3 py-3"><div><p className="mb-2 text-[11px] font-semibold text-slate-900">Agricultural condition zones</p><div className="space-y-1.5">{Object.entries(COLOR_BY_SEVERITY).map(([key, color]) => <div key={key} className="flex items-center gap-2 text-xs capitalize text-slate-600"><span className="h-3 w-3 rounded-[3px] border border-white shadow-sm" style={{ backgroundColor: color }} />{key}</div>)}</div></div><div className="border-t border-slate-100 pt-3"><div className="flex items-center gap-2 text-xs text-slate-600"><span className="h-3 w-3 rounded-[3px] border border-[#568B9B] bg-[#8CBED0]" />Simulated inundation extent</div><p className="mt-1 text-[10px] leading-4 text-slate-400">Demonstration zones and flood extent are simulated, not official land or loss records.</p></div></div>}
-      {!collapsed && tab === 'layers' && <div className="space-y-3 px-3 py-3"><div><p className="mb-1 text-[11px] font-semibold text-slate-900">Basemap</p><div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-50 p-1"><button type="button" onClick={() => setBaseLayer('light')} className={`rounded-md px-2 py-1.5 text-[10px] font-medium ${baseLayer === 'light' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}><MapIcon className="mx-auto h-3.5 w-3.5" /><span className="mt-0.5 block">Light vector</span></button><button type="button" onClick={() => setBaseLayer('satellite')} className={`rounded-md px-2 py-1.5 text-[10px] font-medium ${baseLayer === 'satellite' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}><Satellite className="mx-auto h-3.5 w-3.5" /><span className="mt-0.5 block">Satellite</span></button></div></div><div><p className="mb-1 text-[11px] font-semibold text-slate-900">Analytical layers</p><ToggleRow label="Agricultural condition zones" checked={layers.zones} onChange={(value) => setLayers((old) => ({ ...old, zones: value }))} /><ToggleRow label="Registered farm boundaries" checked={layers.farms} onChange={(value) => setLayers((old) => ({ ...old, farms: value }))} /><ToggleRow label="Simulated inundation" checked={layers.flood} onChange={(value) => setLayers((old) => ({ ...old, flood: value }))} /></div></div>}
+      {!collapsed && tab === 'legend' && <div className="space-y-3 px-3 py-3"><div><p className="mb-2 text-[11px] font-semibold text-slate-900">Demonstration farm condition</p><div className="space-y-1.5">{Object.entries(COLOR_BY_SEVERITY).map(([key, color]) => <div key={key} className="flex items-center gap-2 text-xs capitalize text-slate-600"><span className="h-3 w-3 rounded-[3px] border border-white shadow-sm" style={{ backgroundColor: color }} />{key}</div>)}</div></div><div className="border-t border-slate-100 pt-3"><div className="flex items-center gap-2 text-xs text-slate-600"><span className="h-3 w-3 rounded-[3px] border border-[#568B9B] bg-[#72BACD]" />Simulated inundation extent</div><p className="mt-1 text-[10px] leading-4 text-slate-400">Farm boundaries, conditions, and flood extent are demonstration data, not official records.</p></div></div>}
+      {!collapsed && tab === 'layers' && <div className="space-y-3 px-3 py-3"><div><p className="mb-1 text-[11px] font-semibold text-slate-900">Basemap</p><div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-50 p-1"><button type="button" onClick={() => setBaseLayer('light')} className={`rounded-md px-2 py-1.5 text-[10px] font-medium ${baseLayer === 'light' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}><MapIcon className="mx-auto h-3.5 w-3.5" /><span className="mt-0.5 block">Light vector</span></button><button type="button" onClick={() => setBaseLayer('satellite')} className={`rounded-md px-2 py-1.5 text-[10px] font-medium ${baseLayer === 'satellite' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500'}`}><Satellite className="mx-auto h-3.5 w-3.5" /><span className="mt-0.5 block">Satellite</span></button></div></div><div><p className="mb-1 text-[11px] font-semibold text-slate-900">Analytical layers</p><ToggleRow label="Demonstration farm fields" checked={layers.farms} onChange={(value) => setLayers((old) => ({ ...old, farms: value }))} /><ToggleRow label="Simulated inundation" checked={layers.flood} onChange={(value) => setLayers((old) => ({ ...old, flood: value }))} /></div></div>}
     </div>
   );
 }
@@ -83,23 +112,22 @@ export default function FeltMapView({
   zoom = 12,
   selectedFarm,
   onFarmClick,
-  satellite = false,
+  satellite = true,
   dateLoading = false,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const [baseLayer, setBaseLayer] = useState(satellite ? 'satellite' : 'light');
-  const [layers, setLayers] = useState({ zones: true, farms: false, flood: true });
+  const [layers, setLayers] = useState({ farms: true, flood: true });
   const [collapsed, setCollapsed] = useState(false);
-  const [selectedZone, setSelectedZone] = useState(null);
+  const [selectedField, setSelectedField] = useState(null);
   const [mapError, setMapError] = useState(null);
   const { satelliteDate } = useSatelliteDate();
   const demoFarms = useMemo(() => buildDemoMapFarms(farms, satelliteDate), [farms, satelliteDate]);
   const farmData = useMemo(() => farmsGeoJson(demoFarms), [demoFarms]);
-  const zoneData = useMemo(() => demoZonesGeoJson(), []);
   const floodData = useMemo(() => demoFloodGeoJson(), []);
   const callbacksRef = useRef({ onFarmClick, demoFarms });
-  const hoveredZoneRef = useRef(null);
+  const hoveredFieldRef = useRef(null);
 
   useEffect(() => {
     callbacksRef.current = { onFarmClick, demoFarms };
@@ -128,52 +156,38 @@ export default function FeltMapView({
     map.once('load', () => {
       const beforeBuildings = map.getLayer('felt-building') ? 'felt-building' : undefined;
       const firstSymbol = map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id;
+      const postDate = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
       map.addSource('felt-satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, attribution: '© Esri, Maxar, Earthstar Geographics' });
-      map.addLayer({ id: 'felt-satellite', type: 'raster', source: 'felt-satellite', layout: { visibility: baseLayer === 'satellite' ? 'visible' : 'none' }, paint: { 'raster-opacity': 0.95 } }, beforeBuildings);
-      map.addSource('felt-agricultural-zones', { type: 'geojson', data: zoneData, promoteId: 'id' });
-      map.addLayer({ id: 'felt-agricultural-zones-fill', type: 'fill', source: 'felt-agricultural-zones', layout: { visibility: layers.zones ? 'visible' : 'none' }, paint: { 'fill-color': ['match', ['get', 'severity_post'], 'healthy', COLOR_BY_SEVERITY.healthy, 'low', COLOR_BY_SEVERITY.low, 'moderate', COLOR_BY_SEVERITY.moderate, 'significant', COLOR_BY_SEVERITY.significant, 'severe', COLOR_BY_SEVERITY.severe, '#9CA3AF'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.92, 0.84] } }, beforeBuildings);
-      map.addLayer({ id: 'felt-agricultural-zones-boundary', type: 'line', source: 'felt-agricultural-zones', layout: { visibility: layers.zones ? 'visible' : 'none' }, paint: { 'line-color': '#FFFDF6', 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 1.6, 0.55], 'line-opacity': 0.48 } }, beforeBuildings);
-      if (firstSymbol) map.addLayer({ id: 'felt-agricultural-zone-labels', type: 'symbol', source: 'felt-agricultural-zones', layout: { 'text-field': ['get', 'label'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': false }, paint: { 'text-color': '#68746F', 'text-halo-color': '#FFFDF6', 'text-halo-width': 1.2, 'text-opacity': 0.72 } }, firstSymbol);
-      map.addSource('felt-flood', { type: 'geojson', data: floodData, promoteId: 'id' });
-      map.addLayer({ id: 'felt-flood-fill', type: 'fill', source: 'felt-flood', layout: { visibility: layers.flood ? 'visible' : 'none' }, paint: { 'fill-color': '#8CBED0', 'fill-opacity': 0.58 } }, beforeBuildings);
-      map.addLayer({ id: 'felt-flood-boundary', type: 'line', source: 'felt-flood', layout: { visibility: layers.flood ? 'visible' : 'none' }, paint: { 'line-color': '#568B9B', 'line-width': 1.1, 'line-opacity': 0.82 } }, beforeBuildings);
+      map.addLayer({ id: 'felt-satellite', type: 'raster', source: 'felt-satellite', layout: { visibility: baseLayer === 'satellite' ? 'visible' : 'none' }, paint: { 'raster-opacity': 1 } }, beforeBuildings);
       map.addSource('felt-farms', { type: 'geojson', data: farmData, promoteId: 'id' });
-      map.addLayer({ id: 'felt-farm-fill', type: 'fill', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'fill-color': '#FFFFFF', 'fill-opacity': 0.04 } }, beforeBuildings);
-      map.addLayer({ id: 'felt-farm-boundary', type: 'line', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'line-color': '#477F7C', 'line-width': 1.2, 'line-opacity': 0.72 } }, beforeBuildings);
-      if (firstSymbol) map.addLayer({ id: 'felt-selected-farm', type: 'line', source: 'felt-farms', filter: ['==', ['get', 'id'], selectedFarm?.id || ''], paint: { 'line-color': '#176B69', 'line-width': 2.8, 'line-opacity': 1 } }, firstSymbol);
-      const bounds = boundsForGeoJson(zoneData);
-      if (bounds) map.fitBounds(bounds, { padding: { top: 70, right: 70, bottom: 70, left: 70 }, maxZoom: 13, duration: 0 });
-      map.on('mousemove', 'felt-agricultural-zones-fill', (event) => {
+      map.addLayer({ id: 'felt-farm-fill', type: 'fill', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'fill-color': ['match', ['get', 'severity'], 'healthy', COLOR_BY_SEVERITY.healthy, 'low', COLOR_BY_SEVERITY.low, 'moderate', COLOR_BY_SEVERITY.moderate, 'significant', COLOR_BY_SEVERITY.significant, 'severe', COLOR_BY_SEVERITY.severe, '#9CA3AF'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.56, 0.46] } }, beforeBuildings);
+      map.addLayer({ id: 'felt-farm-boundary', type: 'line', source: 'felt-farms', layout: { visibility: layers.farms ? 'visible' : 'none' }, paint: { 'line-color': ['match', ['get', 'severity'], 'healthy', BOUNDARY_BY_SEVERITY.healthy, 'low', BOUNDARY_BY_SEVERITY.low, 'moderate', BOUNDARY_BY_SEVERITY.moderate, 'significant', BOUNDARY_BY_SEVERITY.significant, 'severe', BOUNDARY_BY_SEVERITY.severe, '#6B7280'], 'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 1.1, 0.85], 'line-opacity': 0.74 } }, beforeBuildings);
+      if (firstSymbol) map.addLayer({ id: 'felt-selected-farm', type: 'line', source: 'felt-farms', filter: ['==', ['get', 'id'], selectedFarm?.id ? String(selectedFarm.id) : ''], paint: { 'line-color': '#0F766E', 'line-width': 2, 'line-opacity': 0.95 } }, firstSymbol);
+      map.addSource('felt-flood', { type: 'geojson', data: floodData, promoteId: 'id' });
+      map.addLayer({ id: 'felt-flood-fill', type: 'fill', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'fill-color': '#72BACD', 'fill-opacity': 0.46 } }, beforeBuildings);
+      map.addLayer({ id: 'felt-flood-boundary', type: 'line', source: 'felt-flood', layout: { visibility: layers.flood && postDate ? 'visible' : 'none' }, paint: { 'line-color': '#568B9B', 'line-width': 0.9, 'line-opacity': 0.76 } }, beforeBuildings);
+      const bounds = boundsForGeoJson(farmData);
+      if (bounds) map.fitBounds(bounds, { padding: { top: 90, right: 90, bottom: 90, left: 90 }, maxZoom: 15.2, duration: 0 });
+      map.on('mousemove', 'felt-farm-fill', (event) => {
         map.getCanvas().style.cursor = 'pointer';
         const feature = event.features?.[0];
-        if (!feature) return;
-        if (hoveredZoneRef.current !== feature.id) {
-          if (hoveredZoneRef.current != null) {
-            map.setFeatureState({ source: 'felt-agricultural-zones', id: hoveredZoneRef.current }, { hover: false });
-          }
-          hoveredZoneRef.current = feature.id;
-          map.setFeatureState({ source: 'felt-agricultural-zones', id: feature.id }, { hover: true });
-        }
+        const id = featureId(feature);
+        if (id === null || hoveredFieldRef.current === id) return;
+        if (hoveredFieldRef.current !== null) setSafeFeatureState(map, 'felt-farms', { id: hoveredFieldRef.current }, { hover: false });
+        hoveredFieldRef.current = id;
+        setSafeFeatureState(map, 'felt-farms', feature, { hover: true });
       });
-      map.on('mouseleave', 'felt-agricultural-zones-fill', () => {
+      map.on('mouseleave', 'felt-farm-fill', () => {
         map.getCanvas().style.cursor = '';
-        if (hoveredZoneRef.current != null) {
-          map.setFeatureState({ source: 'felt-agricultural-zones', id: hoveredZoneRef.current }, { hover: false });
-          hoveredZoneRef.current = null;
-        }
-      });
-      map.on('click', 'felt-agricultural-zones-fill', (event) => {
-        const feature = event.features?.[0];
-        if (!feature) return;
-        map.queryRenderedFeatures(event.point, { layers: ['felt-agricultural-zones-fill'] }).forEach((item) => {
-          if (item.id !== feature.id) map.setFeatureState({ source: 'felt-agricultural-zones', id: item.id }, { selected: false });
-        });
-        setSelectedZone(feature.properties);
-        map.setFeatureState({ source: 'felt-agricultural-zones', id: feature.id }, { selected: true });
+        if (hoveredFieldRef.current !== null) setSafeFeatureState(map, 'felt-farms', { id: hoveredFieldRef.current }, { hover: false });
+        hoveredFieldRef.current = null;
       });
       map.on('click', 'felt-farm-fill', (event) => {
         const feature = event.features?.[0];
-        const farm = callbacksRef.current.demoFarms.find((item) => item.id === feature?.properties?.id);
+        const id = featureId(feature);
+        if (id === null) return;
+        setSelectedField(feature.properties);
+        const farm = callbacksRef.current.demoFarms.find((item) => String(item.id) === String(feature.properties?.id));
         if (farm) callbacksRef.current.onFarmClick?.(farm);
       });
     });
@@ -191,17 +205,20 @@ export default function FeltMapView({
     const map = mapRef.current;
     if (!map?.isStyleLoaded()) return;
     const post = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
-    const severityKey = post ? 'severity_post' : 'severity_pre';
-    if (map.getLayer('felt-agricultural-zones-fill')) map.setPaintProperty('felt-agricultural-zones-fill', 'fill-color', ['match', ['get', severityKey], 'healthy', COLOR_BY_SEVERITY.healthy, 'low', COLOR_BY_SEVERITY.low, 'moderate', COLOR_BY_SEVERITY.moderate, 'significant', COLOR_BY_SEVERITY.significant, 'severe', COLOR_BY_SEVERITY.severe, '#9CA3AF']);
+    if (map.getLayer('felt-farm-fill')) map.setPaintProperty('felt-farm-fill', 'fill-opacity', ['case', ['boolean', ['feature-state', 'hover'], false], 0.56, baseLayer === 'satellite' ? 0.46 : 0.52]);
+    if (map.getLayer('felt-farm-boundary')) map.setPaintProperty('felt-farm-boundary', 'line-color', ['match', ['get', 'severity'], 'healthy', BOUNDARY_BY_SEVERITY.healthy, 'low', BOUNDARY_BY_SEVERITY.low, 'moderate', BOUNDARY_BY_SEVERITY.moderate, 'significant', BOUNDARY_BY_SEVERITY.significant, 'severe', BOUNDARY_BY_SEVERITY.severe, '#6B7280']);
+    if (map.getLayer('felt-flood-fill')) map.setLayoutProperty('felt-flood-fill', 'visibility', layers.flood && post ? 'visible' : 'none');
+    if (map.getLayer('felt-flood-boundary')) map.setLayoutProperty('felt-flood-boundary', 'visibility', layers.flood && post ? 'visible' : 'none');
     if (map.getLayer('felt-satellite')) map.setLayoutProperty('felt-satellite', 'visibility', baseLayer === 'satellite' ? 'visible' : 'none');
     FELT_BASE_SURFACE_LAYERS.forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', baseLayer === 'satellite' && id !== 'felt-waterway' ? 'none' : 'visible'); });
-  }, [baseLayer, satelliteDate]);
+  }, [baseLayer, layers.flood, satelliteDate]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map?.isStyleLoaded()) return;
-    [['felt-agricultural-zones-fill', layers.zones], ['felt-agricultural-zones-boundary', layers.zones], ['felt-agricultural-zone-labels', layers.zones], ['felt-flood-fill', layers.flood], ['felt-flood-boundary', layers.flood], ['felt-farm-fill', layers.farms], ['felt-farm-boundary', layers.farms]].forEach(([id, enabled]) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', enabled ? 'visible' : 'none'); });
-  }, [layers]);
+    const post = String(satelliteDate || EVENT_DATE) >= EVENT_DATE;
+    [['felt-flood-fill', layers.flood && post], ['felt-flood-boundary', layers.flood && post], ['felt-farm-fill', layers.farms], ['felt-farm-boundary', layers.farms]].forEach(([id, enabled]) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', enabled ? 'visible' : 'none'); });
+  }, [layers, satelliteDate]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -212,16 +229,20 @@ export default function FeltMapView({
   useEffect(() => {
     const map = mapRef.current;
     const source = map?.getSource('felt-farms');
-    if (source?.setData) source.setData(farmData);
+    if (source?.setData) {
+      if (hoveredFieldRef.current !== null) setSafeFeatureState(map, 'felt-farms', { id: hoveredFieldRef.current }, { hover: false });
+      hoveredFieldRef.current = null;
+      source.setData(farmData);
+    }
   }, [farmData]);
 
   return (
     <div className="felt-map relative h-full min-h-[360px] w-full overflow-hidden bg-[#F2F1E9]">
       <div ref={containerRef} className="absolute inset-0" />
       <FeltMapControls baseLayer={baseLayer} setBaseLayer={setBaseLayer} layers={layers} setLayers={setLayers} collapsed={collapsed} setCollapsed={setCollapsed} />
-      <div className="pointer-events-none absolute bottom-3 left-4 z-10 rounded-md border border-amber-200/80 bg-amber-50/95 px-2.5 py-1.5 text-[10px] text-amber-800 shadow-sm">Simulated agricultural zones · not official land records</div>
+      <div className="pointer-events-none absolute bottom-3 left-4 z-10 rounded-md border border-amber-200/80 bg-amber-50/95 px-2.5 py-1.5 text-[10px] text-amber-800 shadow-sm">Simulated farm fields · not official land records</div>
       {mapError && <div className="absolute left-1/2 top-4 z-30 max-w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-md border border-red-200 bg-white/95 px-3 py-2 text-xs text-red-700 shadow-sm">Vector map failed to load: {mapError}</div>}
-      {selectedZone && <div className="absolute right-4 top-4 z-20 w-[286px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-[0_12px_30px_rgba(15,23,42,0.16)] backdrop-blur-sm"><div className="flex items-start justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">Agricultural condition zone</p><h3 className="mt-1 text-sm font-semibold text-slate-900">{selectedZone.label}</h3></div><button type="button" onClick={() => setSelectedZone(null)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Close zone details"><X className="h-4 w-4" /></button></div><div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600"><div className="flex items-center justify-between"><span>Current demonstration condition</span><span className="font-semibold capitalize text-slate-900">{String(String(satelliteDate || EVENT_DATE) >= EVENT_DATE ? selectedZone.severity_post : selectedZone.severity_pre)}</span></div><p className="mt-3 leading-5 text-slate-400">Regional visualization only. Confirmed crop loss requires parcel-level evidence and validated observations.</p></div></div>}
+      {selectedField && <div className="absolute right-4 top-4 z-20 w-[286px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-[0_12px_30px_rgba(15,23,42,0.16)] backdrop-blur-sm"><div className="flex items-start justify-between gap-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">Demonstration farm field</p><h3 className="mt-1 text-sm font-semibold text-slate-900">{selectedField.label}</h3></div><button type="button" onClick={() => setSelectedField(null)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100" aria-label="Close field details"><X className="h-4 w-4" /></button></div><div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600"><div className="flex items-center justify-between"><span>Simulated condition</span><span className="font-semibold capitalize text-slate-900">{String(selectedField.severity || 'unavailable')}</span></div><p className="mt-3 leading-5 text-slate-400">This field geometry and condition are demonstration data. Confirmed crop loss requires parcel-level evidence and validated observations.</p></div></div>}
     </div>
   );
 }
